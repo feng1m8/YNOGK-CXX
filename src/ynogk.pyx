@@ -323,6 +323,11 @@ cdef extern from 'ynogk_cxx/particle.hxx':
     double ceib(double mc);
     double ceid(double mc);
     double ceis(double mc);
+    double sceik(double mc);
+    double sceie(double mc);
+    double sceib(double mc);
+    double sceid(double mc);
+    double sceis(double mc);
     double gelf(double phi, double m);
     double icelk(double K);
     double icele(double EP);
@@ -339,6 +344,11 @@ cdef extern from 'ynogk_cxx/particle.hxx':
     double c_ceib 'ceib' (double) nogil
     double c_ceid 'ceid' (double) nogil
     double c_ceis 'ceis' (double) nogil
+    double c_sceik 'sceik' (double) nogil
+    double c_sceie 'sceie' (double) nogil
+    double c_sceib 'sceib' (double) nogil
+    double c_sceid 'sceid' (double) nogil
+    double c_sceis 'sceis' (double) nogil
     double c_gelf 'gelf' (double, double) nogil
     double c_icelk 'icelk' (double) nogil
     double c_icele 'icele' (double) nogil
@@ -368,6 +378,26 @@ cdef double ceid(double mc) nogil:
 @cython.ufunc
 cdef double ceis(double mc) nogil:
     return c_ceis(mc)
+
+@cython.ufunc
+cdef double sceik(double mc) nogil:
+    return c_sceik(mc)
+
+@cython.ufunc
+cdef double sceie(double mc) nogil:
+    return c_sceie(mc)
+
+@cython.ufunc
+cdef double sceib(double mc) nogil:
+    return c_sceib(mc)
+
+@cython.ufunc
+cdef double sceid(double mc) nogil:
+    return c_sceid(mc)
+
+@cython.ufunc
+cdef double sceis(double mc) nogil:
+    return c_sceis(mc)
 
 @cython.ufunc
 cdef double gelf(double phi, double m) nogil:

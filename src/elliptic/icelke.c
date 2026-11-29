@@ -5,14 +5,15 @@
 #include "cei2.h"
 #include "warnings.h"
 
-static double icelk_func(double mc, void *K)
+static double icelk_func(double mc, void *K2)
 {
-    double k = *(double *)K;
+    double k2 = *(double *)K2;
 
     if (mc == 0.0)
-        return -k;
-    else
-        return sqrt(mc) * ceik(mc) - k;
+        return -k2;
+
+    double k = ceik(mc);
+    return k * k * mc - k2;
 }
 
 double icelk(double K)
@@ -42,15 +43,20 @@ double icelk(double K)
 
     if (K < KA)
     {
+        if (K < 0.0)
+            return nan("");
+
+        double K2 = K * K;
+
         scipy_zeros_info solver_stats;
-        double mc = brentq(icelk_func, 0.0, 1.0, 2.0e-12, 8.881784197001252e-16, 100, &K, &solver_stats);
+        double mc = brentq(icelk_func, 0.0, 1.0, 2.0e-12, 8.881784197001252e-16, 100, &K2, &solver_stats);
 
         switch (solver_stats.error_num)
         {
         case CONVERGED:
             return 1.0 - 1.0 / mc;
         case CONVERR:
-            RuntimeWarning(1, "Failed to converge after 100 iterations.", RAISE(K));
+            RuntimeWarning(1, MESSAGE("Failed to converge after %d iterations.", solver_stats.iterations), WITH(K));
             return 1.0 - 1.0 / mc;
         default:
             return nan("");
@@ -78,24 +84,18 @@ double icelk(double K)
         };
 
         double x = aA * (K - bA);
-
-        double t[iend + 1];
-        t[0] = 1.0;
-        t[1] = x;
-
-        for (int i = 2; i <= iend; ++i)
-        {
-            t[i] = 2.0 * x * t[i - 1] - t[i - 2];
-        }
-
-        double sum = 0.0;
+        double x2 = 2.0 * x;
+        double b1 = 0.0;
+        double b2 = 0.0;
 
         for (int i = iend; i >= 0; --i)
         {
-            sum += c[i] * t[i];
+            double b0 = c[i] + x2 * b1 - b2;
+            b2 = b1;
+            b1 = b0;
         }
 
-        return sum;
+        return b1 - x * b2;
     }
     else if (K < KC)
     {
@@ -119,24 +119,18 @@ double icelk(double K)
         };
 
         double x = aB * (K - bB);
-
-        double t[iend + 1];
-        t[0] = 1.0;
-        t[1] = x;
-
-        for (int i = 2; i <= iend; ++i)
-        {
-            t[i] = 2.0 * x * t[i - 1] - t[i - 2];
-        }
-
-        double sum = 0.0;
+        double x2 = 2.0 * x;
+        double b1 = 0.0;
+        double b2 = 0.0;
 
         for (int i = iend; i >= 0; --i)
         {
-            sum += c[i] * t[i];
+            double b0 = c[i] + x2 * b1 - b2;
+            b2 = b1;
+            b1 = b0;
         }
 
-        return sum;
+        return b1 - x * b2;
     }
     else if (K < KD)
     {
@@ -160,24 +154,18 @@ double icelk(double K)
         };
 
         double x = aC * (K - bC);
-
-        double t[iend + 1];
-        t[0] = 1.0;
-        t[1] = x;
-
-        for (int i = 2; i <= iend; ++i)
-        {
-            t[i] = 2.0 * x * t[i - 1] - t[i - 2];
-        }
-
-        double sum = 0.0;
+        double x2 = 2.0 * x;
+        double b1 = 0.0;
+        double b2 = 0.0;
 
         for (int i = iend; i >= 0; --i)
         {
-            sum += c[i] * t[i];
+            double b0 = c[i] + x2 * b1 - b2;
+            b2 = b1;
+            b1 = b0;
         }
 
-        return sum;
+        return b1 - x * b2;
     }
     else if (K < KE)
     {
@@ -202,24 +190,18 @@ double icelk(double K)
         };
 
         double x = aD * (K - bD);
-
-        double t[iend + 1];
-        t[0] = 1.0;
-        t[1] = x;
-
-        for (int i = 2; i <= iend; ++i)
-        {
-            t[i] = 2.0 * x * t[i - 1] - t[i - 2];
-        }
-
-        double sum = 0.0;
+        double x2 = 2.0 * x;
+        double b1 = 0.0;
+        double b2 = 0.0;
 
         for (int i = iend; i >= 0; --i)
         {
-            sum += c[i] * t[i];
+            double b0 = c[i] + x2 * b1 - b2;
+            b2 = b1;
+            b1 = b0;
         }
 
-        return sum;
+        return b1 - x * b2;
     }
     else if (K < KF)
     {
@@ -245,23 +227,18 @@ double icelk(double K)
         };
 
         double x = aE * (K - bE);
-
-        double t[iend + 1];
-        t[0] = 1.0;
-        t[1] = x;
-
-        for (int i = 2; i <= iend; ++i)
-        {
-            t[i] = 2.0 * x * t[i - 1] - t[i - 2];
-        }
-
-        double sum = 0.0;
+        double x2 = 2.0 * x;
+        double b1 = 0.0;
+        double b2 = 0.0;
 
         for (int i = iend; i >= 0; --i)
         {
-            sum += c[i] * t[i];
+            double b0 = c[i] + x2 * b1 - b2;
+            b2 = b1;
+            b1 = b0;
         }
 
+        double sum = b1 - x * b2;
         return 1.0 - exp(-sum);
     }
     else if (K < KG)
@@ -288,23 +265,18 @@ double icelk(double K)
         };
 
         double x = aF * (K - bF);
-
-        double t[iend + 1];
-        t[0] = 1.0;
-        t[1] = x;
-
-        for (int i = 2; i <= iend; ++i)
-        {
-            t[i] = 2.0 * x * t[i - 1] - t[i - 2];
-        }
-
-        double sum = 0.0;
+        double x2 = 2.0 * x;
+        double b1 = 0.0;
+        double b2 = 0.0;
 
         for (int i = iend; i >= 0; --i)
         {
-            sum += c[i] * t[i];
+            double b0 = c[i] + x2 * b1 - b2;
+            b2 = b1;
+            b1 = b0;
         }
 
+        double sum = b1 - x * b2;
         return 1.0 - exp(-sum);
     }
     else if (K < KH)
@@ -360,10 +332,11 @@ double icelk(double K)
     }
 }
 
-static double icele_func(double mc, void *E)
+static double icele_func(double mc, void *E2)
 {
-    double e = *(double *)E;
-    return ceie(mc) - sqrt(mc) * e;
+    double e2 = *(double *)E2;
+    double e = ceie(mc);
+    return e * e * e2 - mc;
 }
 
 double icele(double EP)
@@ -395,25 +368,20 @@ double icele(double EP)
 
     if (E > EA)
     {
-        if (isinf(E))
-        {
-            return -E;
-        }
-        else
-        {
-            scipy_zeros_info solver_stats;
-            double mc = brentq(icele_func, 0.0, 1.0, 2.0e-12, 8.881784197001252e-16, 100, &E, &solver_stats);
+        E = 1.0 / (E * E);
 
-            switch (solver_stats.error_num)
-            {
-            case CONVERGED:
-                return 1.0 - 1.0 / mc;
-            case CONVERR:
-                RuntimeWarning(1, "Failed to converge after 100 iterations.", RAISE(EP));
-                return 1.0 - 1.0 / mc;
-            default:
-                return nan("");
-            }
+        scipy_zeros_info solver_stats;
+        double mc = brentq(icele_func, 0.0, 1.0, 2.0e-12, 8.881784197001252e-16, 100, &E, &solver_stats);
+
+        switch (solver_stats.error_num)
+        {
+        case CONVERGED:
+            return 1.0 - 1.0 / mc;
+        case CONVERR:
+            RuntimeWarning(1, MESSAGE("Failed to converge after %d iterations.", solver_stats.iterations), WITH(EP));
+            return 1.0 - 1.0 / mc;
+        default:
+            return nan("");
         }
     }
     else if (E > EB)
@@ -438,24 +406,18 @@ double icele(double EP)
         };
 
         double x = aA * (E - bA);
-
-        double t[iend + 1];
-        t[0] = 1.0;
-        t[1] = x;
-
-        for (int i = 2; i <= iend; ++i)
-        {
-            t[i] = 2.0 * x * t[i - 1] - t[i - 2];
-        }
-
-        double sum = 0.0;
+        double x2 = 2.0 * x;
+        double b1 = 0.0;
+        double b2 = 0.0;
 
         for (int i = iend; i >= 0; --i)
         {
-            sum += c[i] * t[i];
+            double b0 = c[i] + x2 * b1 - b2;
+            b2 = b1;
+            b1 = b0;
         }
 
-        return sum;
+        return b1 - x * b2;
     }
     else if (E > EC)
     {
@@ -479,24 +441,18 @@ double icele(double EP)
         };
 
         double x = aB * (E - bB);
-
-        double t[iend + 1];
-        t[0] = 1.0;
-        t[1] = x;
-
-        for (int i = 2; i <= iend; ++i)
-        {
-            t[i] = 2.0 * x * t[i - 1] - t[i - 2];
-        }
-
-        double sum = 0.0;
+        double x2 = 2.0 * x;
+        double b1 = 0.0;
+        double b2 = 0.0;
 
         for (int i = iend; i >= 0; --i)
         {
-            sum += c[i] * t[i];
+            double b0 = c[i] + x2 * b1 - b2;
+            b2 = b1;
+            b1 = b0;
         }
 
-        return sum;
+        return b1 - x * b2;
     }
     else if (E > ED)
     {
@@ -521,24 +477,18 @@ double icele(double EP)
         };
 
         double x = aC * (E - bC);
-
-        double t[iend + 1];
-        t[0] = 1.0;
-        t[1] = x;
-
-        for (int i = 2; i <= iend; ++i)
-        {
-            t[i] = 2.0 * x * t[i - 1] - t[i - 2];
-        }
-
-        double sum = 0.0;
+        double x2 = 2.0 * x;
+        double b1 = 0.0;
+        double b2 = 0.0;
 
         for (int i = iend; i >= 0; --i)
         {
-            sum += c[i] * t[i];
+            double b0 = c[i] + x2 * b1 - b2;
+            b2 = b1;
+            b1 = b0;
         }
 
-        return sum;
+        return b1 - x * b2;
     }
     else if (E > EE)
     {
@@ -563,24 +513,18 @@ double icele(double EP)
         };
 
         double x = aD * (E - bD);
-
-        double t[iend + 1];
-        t[0] = 1.0;
-        t[1] = x;
-
-        for (int i = 2; i <= iend; ++i)
-        {
-            t[i] = 2.0 * x * t[i - 1] - t[i - 2];
-        }
-
-        double sum = 0.0;
+        double x2 = 2.0 * x;
+        double b1 = 0.0;
+        double b2 = 0.0;
 
         for (int i = iend; i >= 0; --i)
         {
-            sum += c[i] * t[i];
+            double b0 = c[i] + x2 * b1 - b2;
+            b2 = b1;
+            b1 = b0;
         }
 
-        return sum;
+        return b1 - x * b2;
     }
     else if (E > EF)
     {
@@ -603,22 +547,18 @@ double icele(double EP)
 
         double r = -log(EP);
         double x = aE * (r - bE);
-
-        double t[iend + 1];
-        t[0] = 1.0;
-        t[1] = x;
-
-        for (int i = 2; i <= iend; ++i)
-        {
-            t[i] = 2.0 * x * t[i - 1] - t[i - 2];
-        }
-
-        double sum = 0.0;
+        double x2 = 2.0 * x;
+        double b1 = 0.0;
+        double b2 = 0.0;
 
         for (int i = iend; i >= 0; --i)
         {
-            sum += c[i] * t[i];
+            double b0 = c[i] + x2 * b1 - b2;
+            b2 = b1;
+            b1 = b0;
         }
+
+        double sum = b1 - x * b2;
         return 1.0 - exp(-sum);
     }
     else if (E > EG)
@@ -645,23 +585,18 @@ double icele(double EP)
 
         double r = -log(EP);
         double x = aF * (r - bF);
-
-        double t[iend + 1];
-        t[0] = 1.0;
-        t[1] = x;
-
-        for (int i = 2; i <= iend; ++i)
-        {
-            t[i] = 2.0 * x * t[i - 1] - t[i - 2];
-        }
-
-        double sum = 0.0;
+        double x2 = 2.0 * x;
+        double b1 = 0.0;
+        double b2 = 0.0;
 
         for (int i = iend; i >= 0; --i)
         {
-            sum += c[i] * t[i];
+            double b0 = c[i] + x2 * b1 - b2;
+            b2 = b1;
+            b1 = b0;
         }
 
+        double sum = b1 - x * b2;
         return 1.0 - exp(-sum);
     }
     else if (E > EH)

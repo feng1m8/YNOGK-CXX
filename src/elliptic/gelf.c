@@ -114,7 +114,7 @@ double acn(double c, double mc)
         c0 = sqrt(yc);
     }
 
-    RuntimeWarning(yc <= 0.5, "Failed to converge after 20 iterations.", RAISE(c), RAISE(mc));
+    RuntimeWarning(yc <= 0.5, "Failed to converge after 20 iterations.", WITH(c), WITH(mc));
 
     double y = 1.0 - yc;
     double s = sqrt(y);
@@ -140,7 +140,7 @@ double asn(double s, double m)
             break;
     }
 
-    RuntimeWarning(y >= del, "Failed to converge after 20 iterations.", RAISE(s), RAISE(m));
+    RuntimeWarning(y >= del, "Failed to converge after 20 iterations.", WITH(s), WITH(m));
 
     s = sqrt(y);
     return f * s * serf(y, m);
@@ -305,7 +305,7 @@ float racn(float c, float mc)
         c0 = sqrtf(yc);
     }
 
-    RuntimeWarning(yc <= 0.5f, "Failed to converge after 10 iterations.", RAISE(c), RAISE(mc));
+    RuntimeWarning(yc <= 0.5f, "Failed to converge after 10 iterations.", WITH(c), WITH(mc));
 
     float y = 1.0f - yc;
     float s = sqrtf(y);
@@ -331,7 +331,7 @@ float rasn(float s, float m)
             break;
     }
 
-    RuntimeWarning(y >= del, "Failed to converge after 10 iterations.", RAISE(s), RAISE(m));
+    RuntimeWarning(y >= del, "Failed to converge after 10 iterations.", WITH(s), WITH(m));
 
     s = sqrtf(y);
     return f * s * serf(y, m);

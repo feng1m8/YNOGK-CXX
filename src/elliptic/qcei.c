@@ -11,15 +11,11 @@ long double qceik(long double m, long double mc)
     if (m < 0.0l)
     {
         if (isinf(mc))
-        {
             return 0.0l;
-        }
-        else
-        {
-            mc = 1.0l / mc;
-            m = 1.0l - mc;
-            return sqrtl(mc) * qceik(m, mc);
-        }
+
+        mc = 1.0l / mc;
+        m = 1.0l - mc;
+        return sqrtl(mc) * qceik(m, mc);
     }
     else if (m <= m1)
     {
@@ -238,15 +234,11 @@ long double qceib(long double m, long double mc)
     if (m < 0.0l)
     {
         if (isinf(mc))
-        {
             return 0.0l;
-        }
-        else
-        {
-            mc = 1.0l / mc;
-            m = 1.0l - mc;
-            return sqrtl(mc) * qceid(m, mc);
-        }
+
+        mc = 1.0l / mc;
+        m = 1.0l - mc;
+        return sqrtl(mc) * qceid(m, mc);
     }
     else if (m <= m1)
     {

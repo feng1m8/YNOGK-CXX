@@ -158,7 +158,7 @@ void elsbd(double s, double mc, double *b, double *d)
             break;
     }
 
-    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", RAISE(s), RAISE(mc));
+    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", WITH(s), WITH(mc));
 
     if (j > 10)
         j = 10;
@@ -205,7 +205,7 @@ void elcbd(double c, double mc, double *b, double *dx)
         c = sqrt(x);
     }
 
-    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", RAISE(s), RAISE(mc));
+    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", WITH(s), WITH(mc));
 
     if (j > 10)
         j = 10;
@@ -473,7 +473,7 @@ void relsbd(float s, float mc, float *b, float *d)
             break;
     }
 
-    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", RAISE(s), RAISE(mc));
+    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", WITH(s), WITH(mc));
 
     if (j > 10)
         j = 10;
@@ -520,7 +520,7 @@ void relcbd(float c, float mc, float *b, float *dx)
         c = sqrtf(x);
     }
 
-    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", RAISE(s), RAISE(mc));
+    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", WITH(s), WITH(mc));
 
     if (j > 10)
         j = 10;

@@ -8,14 +8,10 @@ double ceik(double mc)
     if (mc > 1.0)
     {
         if (isinf(mc))
-        {
             return 0.0;
-        }
-        else
-        {
-            mc = 1.0 / mc;
-            return sqrt(mc) * ceik(mc);
-        }
+
+        mc = 1.0 / mc;
+        return sqrt(mc) * ceik(mc);
     }
     else if (mc > 0.59299)
     {
@@ -211,14 +207,10 @@ double ceib(double mc)
     if (mc > 1.0)
     {
         if (isinf(mc))
-        {
             return 0.0;
-        }
-        else
-        {
-            mc = 1.0 / mc;
-            return sqrt(mc) * ceid(mc);
-        }
+
+        mc = 1.0 / mc;
+        return sqrt(mc) * ceid(mc);
     }
     else if (mc > 0.555073)
     {
@@ -415,14 +407,10 @@ double ceis(double mc)
     if (mc > 1.0)
     {
         if (isinf(mc))
-        {
             return 0.0;
-        }
-        else
-        {
-            mc = 1.0 / mc;
-            return mc * sqrt(mc) * ceis(mc);
-        }
+
+        mc = 1.0 / mc;
+        return mc * sqrt(mc) * ceis(mc);
     }
     else if (mc > 0.601505)
     {
@@ -521,14 +509,10 @@ double sceik(double mc)
     if (mc > 1.0)
     {
         if (isinf(mc))
-        {
             return 0.0;
-        }
-        else
-        {
-            mc = 1.0 / mc;
-            return sqrt(mc) * ceik(mc);
-        }
+
+        mc = 1.0 / mc;
+        return sqrt(mc) * ceik(mc);
     }
     else if (mc > 0.265401)
     {
@@ -621,14 +605,10 @@ double sceib(double mc)
     if (mc > 1.0)
     {
         if (isinf(mc))
-        {
             return 0.0;
-        }
-        else
-        {
-            mc = 1.0 / mc;
-            return sqrt(mc) * ceid(mc);
-        }
+
+        mc = 1.0 / mc;
+        return sqrt(mc) * ceid(mc);
     }
     else if (mc > 0.189887)
     {
@@ -726,14 +706,10 @@ double sceis(double mc)
     if (mc > 1.0)
     {
         if (isinf(mc))
-        {
             return 0.0;
-        }
-        else
-        {
-            mc = 1.0 / mc;
-            return mc * sqrt(mc) * ceis(mc);
-        }
+
+        mc = 1.0 / mc;
+        return mc * sqrt(mc) * ceis(mc);
     }
     else if (mc > 0.238145)
     {

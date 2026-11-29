@@ -227,7 +227,7 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
                     y[i + 1] = 1.0 - x;
                 }
 
-                RuntimeWarning(is == 0, "Failed to converge after 40 iterations.", RAISE(nc), RAISE(mc));
+                RuntimeWarning(is == 0, "Failed to converge after 40 iterations.", WITH(nc), WITH(mc));
 
                 if (is == 0)
                     is = IMAX;
@@ -247,7 +247,7 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
                 }
             }
 
-            RuntimeWarning(ie == 0 && is < IMAX, "Failed to converge after 40 iterations.", RAISE(nc), RAISE(mc));
+            RuntimeWarning(ie == 0 && is < IMAX, "Failed to converge after 40 iterations.", WITH(nc), WITH(mc));
 
             if (ie == 0)
                 ie = IMAX;
@@ -360,7 +360,7 @@ void elsbdj(double s, double n, double mc, double *b, double *d, double *j)
             break;
     }
 
-    RuntimeWarning(i > 10, "Failed to converge after 10 iterations.", RAISE(s), RAISE(n), RAISE(mc));
+    RuntimeWarning(i > 10, "Failed to converge after 10 iterations.", WITH(s), WITH(n), WITH(mc));
 
     if (i > 10)
         i = 10;
