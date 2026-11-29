@@ -1,5 +1,3 @@
-#include <fenv.h>
-#include <iso646.h>
 #include <math.h>
 
 #include "qcei.h"
@@ -55,7 +53,7 @@ long double qceik(long double m, long double mc)
             t * (9.90443456161594887654229063675228311e-10l))))))))))))));
         /* clang-format on */
     }
-    else if (mc >= 0.0l)
+    else
     {
         long double t = 1.0l - mc / m1c;
         /* clang-format off */
@@ -114,15 +112,6 @@ long double qceik(long double m, long double mc)
         /* clang-format on */
         long double qceik = qk / PI * logl(16.0l / mc) + qkx * mc;
         return qceik * (1.0l - 8.6e-34l);
-    }
-    else if (isnan(mc))
-    {
-        return nanl("");
-    }
-    else
-    {
-        feraiseexcept(FE_INVALID);
-        return nanl("");
     }
 }
 
@@ -230,13 +219,12 @@ long double qceie(long double m, long double mc)
         /* clang-format on */
         return qey * mc * logl(16.0l / mc) + qex;
     }
-    else if (mc >= 0.0l or isnan(mc))
+    else if (mc >= 0.0l)
     {
-        return m;
+        return 1.0l;
     }
     else
     {
-        feraiseexcept(FE_INVALID);
         return nanl("");
     }
 }
@@ -352,13 +340,12 @@ long double qceib(long double m, long double mc)
         long double qceib = qbx * mc * logl(16.0l / mc) + qb0;
         return qceib * (1.0l - 2.0e-34l);
     }
-    else if (mc >= 0.0l or isnan(mc))
+    else if (mc >= 0.0l)
     {
-        return m;
+        return 1.0;
     }
     else
     {
-        feraiseexcept(FE_INVALID);
         return nanl("");
     }
 }
@@ -407,7 +394,7 @@ long double qceid(long double m, long double mc)
             t * (1.653735430445740619344009818123560425758e-9l))))))))))))));
         /* clang-format on */
     }
-    else if (m <= 1.0l)
+    else
     {
         long double t = 1.0l - mc / m1c;
         /* clang-format off */
@@ -466,14 +453,5 @@ long double qceid(long double m, long double mc)
         /* clang-format on */
         long double qceid = qdx * logl(16.0l / mc) + qd0;
         return qceid * (1.0l - 1.0e-34l);
-    }
-    else if (isnan(mc))
-    {
-        return nanl("");
-    }
-    else
-    {
-        feraiseexcept(FE_INVALID);
-        return nanl("");
     }
 }

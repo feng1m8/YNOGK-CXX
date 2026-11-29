@@ -1,9 +1,9 @@
-#include <fenv.h>
 #include <math.h>
 
 #include "rootfind/zeros.h"
 
 #include "cei2.h"
+#include "warnings.h"
 
 static double icelk_func(double mc, void *K)
 {
@@ -42,28 +42,17 @@ double icelk(double K)
 
     if (K < KA)
     {
-        if (K >= 0.0)
-        {
-            scipy_zeros_info solver_stats;
-            double mc = brentq(icelk_func, 0.0, 1.0, 2.0e-12, 8.881784197001252e-16, 100, &K, &solver_stats);
+        scipy_zeros_info solver_stats;
+        double mc = brentq(icelk_func, 0.0, 1.0, 2.0e-12, 8.881784197001252e-16, 100, &K, &solver_stats);
 
-            switch (solver_stats.error_num)
-            {
-            case CONVERGED:
-                return 1.0 - 1.0 / mc;
-            case SIGNERR:
-                feraiseexcept(FE_INVALID);
-                return nan("");
-            case CONVERR:
-                feraiseexcept(FE_INVALID);
-                return 1.0 - 1.0 / mc;
-            default:
-                return nan("");
-            }
-        }
-        else
+        switch (solver_stats.error_num)
         {
-            feraiseexcept(FE_INVALID);
+        case CONVERGED:
+            return 1.0 - 1.0 / mc;
+        case CONVERR:
+            RuntimeWarning(1, "Failed to converge after 100 iterations.", RAISE(K));
+            return 1.0 - 1.0 / mc;
+        default:
             return nan("");
         }
     }
@@ -85,7 +74,7 @@ double icelk(double K)
         };
         enum
         {
-            iend = _Countof(c) - 1
+            iend = (sizeof(c) / sizeof(c[0])) - 1
         };
 
         double x = aA * (K - bA);
@@ -126,7 +115,7 @@ double icelk(double K)
         };
         enum
         {
-            iend = _Countof(c) - 1
+            iend = (sizeof(c) / sizeof(c[0])) - 1
         };
 
         double x = aB * (K - bB);
@@ -167,7 +156,7 @@ double icelk(double K)
         };
         enum
         {
-            iend = _Countof(c) - 1
+            iend = (sizeof(c) / sizeof(c[0])) - 1
         };
 
         double x = aC * (K - bC);
@@ -209,7 +198,7 @@ double icelk(double K)
         };
         enum
         {
-            iend = _Countof(c) - 1
+            iend = (sizeof(c) / sizeof(c[0])) - 1
         };
 
         double x = aD * (K - bD);
@@ -252,7 +241,7 @@ double icelk(double K)
         };
         enum
         {
-            iend = _Countof(c) - 1
+            iend = (sizeof(c) / sizeof(c[0])) - 1
         };
 
         double x = aE * (K - bE);
@@ -295,7 +284,7 @@ double icelk(double K)
         };
         enum
         {
-            iend = _Countof(c) - 1
+            iend = (sizeof(c) / sizeof(c[0])) - 1
         };
 
         double x = aF * (K - bF);
@@ -367,7 +356,6 @@ double icelk(double K)
     }
     else
     {
-        feraiseexcept(FE_INEXACT);
         return 1.0;
     }
 }
@@ -420,11 +408,8 @@ double icele(double EP)
             {
             case CONVERGED:
                 return 1.0 - 1.0 / mc;
-            case SIGNERR:
-                feraiseexcept(FE_INVALID);
-                return nan("");
             case CONVERR:
-                feraiseexcept(FE_INVALID);
+                RuntimeWarning(1, "Failed to converge after 100 iterations.", RAISE(EP));
                 return 1.0 - 1.0 / mc;
             default:
                 return nan("");
@@ -449,7 +434,7 @@ double icele(double EP)
         };
         enum
         {
-            iend = _Countof(c) - 1,
+            iend = (sizeof(c) / sizeof(c[0])) - 1,
         };
 
         double x = aA * (E - bA);
@@ -490,7 +475,7 @@ double icele(double EP)
         };
         enum
         {
-            iend = _Countof(c) - 1,
+            iend = (sizeof(c) / sizeof(c[0])) - 1,
         };
 
         double x = aB * (E - bB);
@@ -532,7 +517,7 @@ double icele(double EP)
         };
         enum
         {
-            iend = _Countof(c) - 1,
+            iend = (sizeof(c) / sizeof(c[0])) - 1,
         };
 
         double x = aC * (E - bC);
@@ -574,7 +559,7 @@ double icele(double EP)
         };
         enum
         {
-            iend = _Countof(c) - 1,
+            iend = (sizeof(c) / sizeof(c[0])) - 1,
         };
 
         double x = aD * (E - bD);
@@ -613,7 +598,7 @@ double icele(double EP)
         };
         enum
         {
-            iend = _Countof(c) - 1,
+            iend = (sizeof(c) / sizeof(c[0])) - 1,
         };
 
         double r = -log(EP);
@@ -655,7 +640,7 @@ double icele(double EP)
         };
         enum
         {
-            iend = _Countof(c) - 1,
+            iend = (sizeof(c) / sizeof(c[0])) - 1,
         };
 
         double r = -log(EP);

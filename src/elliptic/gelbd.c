@@ -1,9 +1,8 @@
-#include <fenv.h>
-#include <iso646.h>
 #include <math.h>
 
 #include "cei2.h"
 #include "gelbd.h"
+#include "warnings.h"
 
 void gelbd(double phi, double mc, double *elb, double *eld)
 {
@@ -11,63 +10,49 @@ void gelbd(double phi, double mc, double *elb, double *eld)
 
     if (mc >= 0.0)
     {
-        if (isfinite(phi))
+        if (isinf(phi) || isinf(mc))
         {
-            double phix = remainder(phi, PI);
-            double n = (phi - phix) / PI;
-            phi = fabs(phix);
-
-            double kc = 1.0;
-            double sz = 0.0;
-
-            if (mc > 1.0)
-            {
-                if (isinf(mc))
-                {
-                    *elb = *eld = 0.0;
-                    return;
-                }
-
-                mc = 1.0 / mc;
-                kc = sqrt(mc);
-                phi = atan(tan(phi) / kc);
-
-                double m = 1.0 - mc;
-                double c = cos(phi);
-                double x = c * c;
-                double d2 = mc + m * x;
-                double z = c / sqrt(d2);
-                sz = z * sqrt(1.0 - x);
-            }
-
-            elbd(phi, 0.5 * PI - phi, mc, elb, eld);
-            *elb = copysign(*elb + sz, phix);
-            *eld = copysign(*eld - sz, phix);
-
-            if (n == 0.0)
-            {
-                *elb = *elb * kc;
-                *eld = *eld * kc;
-                return;
-            }
-            else
-            {
-                double celb = ceib(mc);
-                double celd = ceid(mc);
-                *elb = kc * (*elb + 2.0 * n * celb);
-                *eld = kc * (*eld + 2.0 * n * celd);
-                return;
-            }
+            *elb = *eld = phi / mc;
+            return;
         }
-        else if (isinf(phi) and isinf(mc))
+
+        double phix = remainder(phi, PI);
+        double n = (phi - phix) / PI;
+        phi = fabs(phix);
+
+        double kc = 1.0;
+        double sz = 0.0;
+
+        if (mc > 1.0)
         {
-            feraiseexcept(FE_INVALID);
-            *elb = *eld = nan("");
+            mc = 1.0 / mc;
+            kc = sqrt(mc);
+            phi = atan(tan(phi) / kc);
+
+            double m = 1.0 - mc;
+            double c = cos(phi);
+            double x = c * c;
+            double d2 = mc + m * x;
+            double z = c / sqrt(d2);
+            sz = z * sqrt(1.0 - x);
+        }
+
+        elbd(phi, 0.5 * PI - phi, mc, elb, eld);
+        *elb = copysign(*elb + sz, phix);
+        *eld = copysign(*eld - sz, phix);
+
+        if (n == 0.0)
+        {
+            *elb = *elb * kc;
+            *eld = *eld * kc;
             return;
         }
         else
         {
-            *elb = *eld = phi;
+            double celb = ceib(mc);
+            double celd = ceid(mc);
+            *elb = kc * (*elb + 2.0 * n * celb);
+            *eld = kc * (*eld + 2.0 * n * celd);
             return;
         }
     }
@@ -95,12 +80,6 @@ void gelbd(double phi, double mc, double *elb, double *eld)
 
             *elb = k * (*elb + *eld * mc);
             *eld = *eld * k * m;
-            return;
-        }
-        else if (not isnan(phi))
-        {
-            feraiseexcept(FE_INVALID);
-            *elb = *eld = nan("");
             return;
         }
     }
@@ -176,23 +155,13 @@ void elsbd(double s, double mc, double *b, double *d)
         ss[j] = sqrt(y);
 
         if (y < del)
-        {
-            serbd(y, m, b, d);
-            *b = *b * ss[j];
-            *d = *d * ss[j] * y;
-
-            for (int i = 1; i <= j; ++i)
-            {
-                double sy = ss[j - i] * yy[j - i + 1];
-                *b = *b * 2.0 - sy;
-                *d = *d * 2.0 + sy;
-            }
-
-            return;
-        }
+            break;
     }
 
-    feraiseexcept(FE_INVALID);
+    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", RAISE(s), RAISE(mc));
+
+    if (j > 10)
+        j = 10;
 
     serbd(y, m, b, d);
     *b = *b * ss[j];
@@ -231,24 +200,15 @@ void elcbd(double c, double mc, double *b, double *dx)
         ss[j] = sqrt(y);
 
         if (x > 0.1)
-        {
-            s = ss[j];
-            elsbd(s, mc, b, dx);
-
-            for (int i = 1; i <= j; ++i)
-            {
-                double sy = ss[j - i] * yy[j - i + 1];
-                *b = *b * 2.0 - sy;
-                *dx = *dx * 2.0 + sy;
-            }
-
-            return;
-        }
+            break;
 
         c = sqrt(x);
     }
 
-    feraiseexcept(FE_INVALID);
+    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", RAISE(s), RAISE(mc));
+
+    if (j > 10)
+        j = 10;
 
     s = ss[j];
     elsbd(s, mc, b, dx);
@@ -365,63 +325,49 @@ void rgelbd(float phi, float mc, float *elb, float *eld)
 
     if (mc >= 0.0f)
     {
-        if (isfinite(phi))
+        if (isinf(phi) || isinf(mc))
         {
-            if (isinf(mc))
-            {
-                *elb = *eld = 0.0f;
-                return;
-            }
-
-            float phix = remainderf(phi, PI);
-            float n = (phi - phix) / PI;
-            phi = fabsf(phix);
-
-            float kc = 1.0f;
-            float sz = 0.0f;
-
-            if (mc > 1.0f)
-            {
-                mc = 1.0f / mc;
-                kc = sqrtf(mc);
-                phi = atanf(tanf(phi) / kc);
-
-                float m = 1.0f - mc;
-                float c = cosf(phi);
-                float x = c * c;
-                float d2 = mc + m * x;
-                float z = c / sqrtf(d2);
-                sz = z * sqrtf(1.0f - x);
-            }
-
-            relbd(phi, 0.5f * PI - phi, mc, elb, eld);
-            *elb = copysignf(*elb + sz, phix);
-            *eld = copysignf(*eld - sz, phix);
-
-            if (n == 0.0f)
-            {
-                *elb = *elb * kc;
-                *eld = *eld * kc;
-                return;
-            }
-            else
-            {
-                float celb = sceib(mc);
-                float celd = sceid(mc);
-                *elb = kc * (*elb + 2.0f * n * celb);
-                *eld = kc * (*eld + 2.0f * n * celd);
-                return;
-            }
+            *elb = *eld = phi / mc;
+            return;
         }
-        else if (isinf(phi) and isinf(mc))
+
+        float phix = remainderf(phi, PI);
+        float n = (phi - phix) / PI;
+        phi = fabsf(phix);
+
+        float kc = 1.0f;
+        float sz = 0.0f;
+
+        if (mc > 1.0f)
         {
-            feraiseexcept(FE_INVALID);
-            *elb = *eld = nanf("");
+            mc = 1.0f / mc;
+            kc = sqrtf(mc);
+            phi = atanf(tanf(phi) / kc);
+
+            float m = 1.0f - mc;
+            float c = cosf(phi);
+            float x = c * c;
+            float d2 = mc + m * x;
+            float z = c / sqrtf(d2);
+            sz = z * sqrtf(1.0f - x);
+        }
+
+        relbd(phi, 0.5f * PI - phi, mc, elb, eld);
+        *elb = copysignf(*elb + sz, phix);
+        *eld = copysignf(*eld - sz, phix);
+
+        if (n == 0.0f)
+        {
+            *elb = *elb * kc;
+            *eld = *eld * kc;
             return;
         }
         else
         {
-            *elb = *eld = phi;
+            float celb = sceib(mc);
+            float celd = sceid(mc);
+            *elb = kc * (*elb + 2.0f * n * celb);
+            *eld = kc * (*eld + 2.0f * n * celd);
             return;
         }
     }
@@ -449,12 +395,6 @@ void rgelbd(float phi, float mc, float *elb, float *eld)
 
             *elb = k * (*elb + *eld * mc);
             *eld = *eld * k * m;
-            return;
-        }
-        else if (not isnan(phi))
-        {
-            feraiseexcept(FE_INVALID);
-            *elb = *eld = nanf("");
             return;
         }
     }
@@ -530,23 +470,13 @@ void relsbd(float s, float mc, float *b, float *d)
         ss[j] = sqrtf(y);
 
         if (y < del)
-        {
-            rserbd(y, m, b, d);
-            *b = *b * ss[j];
-            *d = *d * ss[j] * y;
-
-            for (int i = 1; i <= j; ++i)
-            {
-                float sy = ss[j - i] * yy[j - i + 1];
-                *b = *b * 2.0f - sy;
-                *d = *d * 2.0f + sy;
-            }
-
-            return;
-        }
+            break;
     }
 
-    feraiseexcept(FE_INVALID);
+    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", RAISE(s), RAISE(mc));
+
+    if (j > 10)
+        j = 10;
 
     rserbd(y, m, b, d);
     *b = *b * ss[j];
@@ -585,24 +515,15 @@ void relcbd(float c, float mc, float *b, float *dx)
         ss[j] = sqrtf(y);
 
         if (x > 0.1f)
-        {
-            s = ss[j];
-            relsbd(s, mc, b, dx);
-
-            for (int i = 1; i <= j; ++i)
-            {
-                float sy = ss[j - i] * yy[j - i + 1];
-                *b = *b * 2.0f - sy;
-                *dx = *dx * 2.0f + sy;
-            }
-
-            return;
-        }
+            break;
 
         c = sqrtf(x);
     }
 
-    feraiseexcept(FE_INVALID);
+    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", RAISE(s), RAISE(mc));
+
+    if (j > 10)
+        j = 10;
 
     s = ss[j];
     relsbd(s, mc, b, dx);

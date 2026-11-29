@@ -1,9 +1,8 @@
-#include <fenv.h>
-#include <iso646.h>
 #include <math.h>
 
 #include "cei2.h"
 #include "gscd.h"
+#include "warnings.h"
 
 void gscd(double u, double mc, double *s, double *c, double *d)
 {
@@ -118,8 +117,7 @@ void scd2(double u, double mc, double *s, double *c, double *d)
         u0 = u0 * 0.5;
     }
 
-    if (n > 20)
-        feraiseexcept(FE_INVALID);
+    RuntimeWarning(u0 >= uT, "Failed to converge after 20 iterations.", RAISE(u), RAISE(mc));
 
     double uA = 1.76269 + mc * 1.16357;
     double v = u0 * u0;
@@ -288,8 +286,7 @@ void rscd2(float u, float mc, float *s, float *c, float *d)
         u0 = u0 * 0.5f;
     }
 
-    if (n > 20)
-        feraiseexcept(FE_INVALID);
+    RuntimeWarning(u0 >= uT, "Failed to converge after 20 iterations.", RAISE(u), RAISE(mc));
 
     float uA = 1.76269f + mc * 1.16357f;
     float v = u0 * u0;

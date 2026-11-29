@@ -1,4 +1,3 @@
-#include <fenv.h>
 #include <float.h>
 #include <math.h>
 
@@ -99,7 +98,7 @@ double ceik(double mc)
                ((2344.88618943372377 + t2 * (2313.28396270968662 + t2 * 49.5906602613891184)) +
                 t * (3942.81065054556536 + t2 * (558.07615380622169 + t2)));
     }
-    else if (mc >= 0.0)
+    else
     {
         double t = 1.0 - 121.758188238159016 * mc;
         return -log(mc * 0.0625) *
@@ -108,24 +107,13 @@ double ceik(double mc)
                mc * (9382.53386835986099 + t * (51.6478985993381223 + t * 0.00410754154682816898)) /
                    (37327.7262507318317 + t * (408.017247271148538 + t));
     }
-    else if (isnan(mc))
-    {
-        return mc;
-    }
-    else
-    {
-        feraiseexcept(FE_INVALID);
-        return nan("");
-    }
 }
 
 double ceie(double mc)
 {
     if (mc > 1.0)
     {
-        double kc = sqrt(mc);
-        mc = 1.0 / mc;
-        return kc * ceie(mc);
+        return sqrt(mc) * ceie(1.0 / mc);
     }
     else if (mc > 0.566638)
     {
@@ -212,13 +200,8 @@ double ceie(double mc)
     {
         return 1.0;
     }
-    else if (isnan(mc))
-    {
-        return mc;
-    }
     else
     {
-        feraiseexcept(FE_INVALID);
         return nan("");
     }
 }
@@ -322,13 +305,8 @@ double ceib(double mc)
     {
         return 1.0;
     }
-    else if (isnan(mc))
-    {
-        return mc;
-    }
     else
     {
-        feraiseexcept(FE_INVALID);
         return nan("");
     }
 }
@@ -421,7 +399,7 @@ double ceid(double mc)
                ((2357.74885505777295 + t2 * (2226.89527217032394 + t2 * 47.1609071069631012)) +
                 t * (3872.3256515255336 + t2 * (530.03943432061149 + t2)));
     }
-    else if (mc >= 0.0)
+    else
     {
         double t = 1.0 - 108.506944444444444 * mc;
         return -log(mc * 0.0625) *
@@ -429,15 +407,6 @@ double ceid(double mc)
                    (1.2493755025721989e7 + t * (203580.53400522541 + t * (921.17729845011868 + t))) -
                (27356.109034438753 + t * (107.767403612304371 - t * 0.0827769227048233593)) /
                    (27104.0854889805978 + t * (358.708172147752755 + t));
-    }
-    else if (isnan(mc))
-    {
-        return mc;
-    }
-    else
-    {
-        feraiseexcept(FE_INVALID);
-        return nan("");
     }
 }
 
@@ -536,7 +505,7 @@ double ceis(double mc)
                ((1967.03500815730011 + t2 * (1820.81267345256858 + t2 * 40.7252758168263498)) +
                 t * (3184.72957744623299 + t2 * (437.723184552594083 + t2)));
     }
-    else if (mc >= 0.0)
+    else
     {
         double t = 1.0 - 103.17787866281469253 * mc;
         return -log(mc * 0.0625) *
@@ -544,15 +513,6 @@ double ceis(double mc)
                    (3.79948492107705041e6 + t * (84831.47711796844 + t * (568.51804083313882 + t))) -
                (21159.854931383185 + t * (26.475890760812 + t * 0.00284022078125062437)) /
                    (10388.4217213415863 + t * (203.745109840801902 + t));
-    }
-    else if (isnan(mc))
-    {
-        return mc;
-    }
-    else
-    {
-        feraiseexcept(FE_INVALID);
-        return nan("");
     }
 }
 
@@ -597,21 +557,12 @@ double sceik(double mc)
                ((2.18785514 + t2 * 6.75017953) +
                 t * (7.90708625 + t2));
     }
-    else if (mc >= 0.0)
+    else
     {
         double t = 1.0 - 58.3226408 * mc;
         return -log(mc * 0.0625) *
                    (0.502164162 + t * (-0.0021852003 + t * 0.0000210458447)) +
                mc * (-0.252848894 + t * (0.00288501596 - t * 0.0000361375649));
-    }
-    else if (isnan(mc))
-    {
-        return mc;
-    }
-    else
-    {
-        feraiseexcept(FE_INVALID);
-        return nan("");
     }
 }
 
@@ -619,9 +570,7 @@ double sceie(double mc)
 {
     if (mc > 1.0)
     {
-        double kc = sqrt(mc);
-        mc = 1.0 / mc;
-        return kc * sceie(mc);
+        return sqrt(mc) * sceie(1.0 / mc);
     }
     else if (mc > 0.208783)
     {
@@ -661,13 +610,8 @@ double sceie(double mc)
     {
         return 1.0;
     }
-    else if (isnan(mc))
-    {
-        return mc;
-    }
     else
     {
-        feraiseexcept(FE_INVALID);
         return nan("");
     }
 }
@@ -724,13 +668,8 @@ double sceib(double mc)
     {
         return 1.0;
     }
-    else if (isnan(mc))
-    {
-        return mc;
-    }
     else
     {
-        feraiseexcept(FE_INVALID);
         return nan("");
     }
 }
@@ -776,13 +715,8 @@ double sceid(double mc)
                    (0.5 + t * (0.00754726438 + t * (0.000142330859 + t * 2.89991893e-6))) -
                (1.0 + t * (0.0201260396 + t * (0.000389035891 + t * 7.9824949e-6)));
     }
-    else if (isnan(mc))
-    {
-        return mc;
-    }
     else
     {
-        feraiseexcept(FE_INVALID);
         return nan("");
     }
 }
@@ -828,20 +762,11 @@ double sceis(double mc)
                ((1.93061082 + t2 * 5.55386846) +
                 t * (6.50926818 + t2));
     }
-    else if (mc >= 0.0)
+    else
     {
         double t = 54.69561888 * mc;
         return -log(mc * 0.0625) *
                    (0.499999997 + t * (0.0205684629 + t * (0.000587141648 + t * 0.0000153190121))) -
                (1.99999999 + t * (0.0685615125 + t * (0.00183977602 + t * 0.0000465019951)));
-    }
-    else if (isnan(mc))
-    {
-        return mc;
-    }
-    else
-    {
-        feraiseexcept(FE_INVALID);
-        return nan("");
     }
 }

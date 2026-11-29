@@ -1,9 +1,8 @@
-#include <fenv.h>
-#include <iso646.h>
 #include <math.h>
 
 #include "cei2.h"
 #include "gelf.h"
+#include "warnings.h"
 
 double gelf(double phi, double m)
 {
@@ -13,45 +12,33 @@ double gelf(double phi, double m)
 
     if (mc >= 0.0)
     {
-        if (isfinite(phi))
+        if (isinf(phi) || isinf(mc))
+            return phi / mc;
+
+        double phix = remainder(phi, PI);
+        double n = (phi - phix) / PI;
+        phi = fabs(phix);
+
+        double kc = 1.0;
+
+        if (mc > 1.0)
         {
-            double phix = remainder(phi, PI);
-            double n = (phi - phix) / PI;
-            phi = fabs(phix);
-
-            double kc = 1.0;
-
-            if (mc > 1.0)
-            {
-                if (isinf(mc))
-                    return 0.0;
-
-                mc = 1.0 / mc;
-                kc = sqrt(mc);
-                phi = atan(tan(phi) / kc);
-            }
-
-            double f = elf(phi, 0.5 * PI - phi, mc);
-            f = copysign(f, phix);
-
-            if (n == 0.0)
-            {
-                return kc * f;
-            }
-            else
-            {
-                double k = ceik(mc);
-                return kc * (f + 2.0 * n * k);
-            }
+            mc = 1.0 / mc;
+            kc = sqrt(mc);
+            phi = atan(tan(phi) / kc);
         }
-        else if (isinf(phi) and isinf(mc))
+
+        double f = elf(phi, 0.5 * PI - phi, mc);
+        f = copysign(f, phix);
+
+        if (n == 0.0)
         {
-            feraiseexcept(FE_INVALID);
-            return nan("");
+            return kc * f;
         }
         else
         {
-            return phi;
+            double k = ceik(mc);
+            return kc * (f + 2.0 * n * k);
         }
     }
     else if (mc < 0.0)
@@ -72,11 +59,6 @@ double gelf(double phi, double m)
             f = copysign(f, phi);
 
             return k * f;
-        }
-        else if (not isnan(phi))
-        {
-            feraiseexcept(FE_INVALID);
-            return nan("");
         }
     }
 
@@ -118,24 +100,21 @@ double acn(double c, double mc)
     }
 
     double f = 1.0;
+    double c0 = c;
 
     for (int i = 1; i <= 20; ++i)
     {
         double d = sqrt(mc + m * yc);
-        yc = (c + d) / (1.0 + d);
+        yc = (c0 + d) / (1.0 + d);
         f = f * 2.0;
 
         if (yc > 0.5)
-        {
-            double y = 1.0 - yc;
-            double s = sqrt(y);
-            return f * asn(s, m);
-        }
+            break;
 
-        c = sqrt(yc);
+        c0 = sqrt(yc);
     }
 
-    feraiseexcept(FE_INVALID);
+    RuntimeWarning(yc <= 0.5, "Failed to converge after 20 iterations.", RAISE(c), RAISE(mc));
 
     double y = 1.0 - yc;
     double s = sqrt(y);
@@ -158,13 +137,10 @@ double asn(double s, double m)
         f = f * 2.0;
 
         if (y < del)
-        {
-            s = sqrt(y);
-            return f * s * serf(y, m);
-        }
+            break;
     }
 
-    feraiseexcept(FE_INVALID);
+    RuntimeWarning(y >= del, "Failed to converge after 20 iterations.", RAISE(s), RAISE(m));
 
     s = sqrt(y);
     return f * s * serf(y, m);
@@ -223,45 +199,33 @@ float rgelf(float phi, float m)
 
     if (mc >= 0.0f)
     {
-        if (isfinite(phi))
+        if (isinf(phi) || isinf(mc))
+            return phi / mc;
+
+        float phix = remainderf(phi, PI);
+        float n = (phi - phix) / PI;
+        phi = fabsf(phix);
+
+        float kc = 1.0f;
+
+        if (mc > 1.0f)
         {
-            float phix = remainderf(phi, PI);
-            float n = (phi - phix) / PI;
-            phi = fabsf(phix);
-
-            float kc = 1.0f;
-
-            if (mc > 1.0f)
-            {
-                if (isinf(mc))
-                    return 0.0f;
-
-                mc = 1.0f / mc;
-                kc = sqrtf(mc);
-                phi = atanf(tanf(phi) / kc);
-            }
-
-            float f = relf(phi, 0.5f * PI - phi, mc);
-            f = copysignf(f, phix);
-
-            if (n == 0.0f)
-            {
-                return kc * f;
-            }
-            else
-            {
-                float k = sceik(mc);
-                return kc * (f + 2.0f * n * k);
-            }
+            mc = 1.0f / mc;
+            kc = sqrtf(mc);
+            phi = atanf(tanf(phi) / kc);
         }
-        else if (isinf(phi) and isinf(mc))
+
+        float f = relf(phi, 0.5f * PI - phi, mc);
+        f = copysignf(f, phix);
+
+        if (n == 0.0f)
         {
-            feraiseexcept(FE_INVALID);
-            return nanf("");
+            return kc * f;
         }
         else
         {
-            return phi;
+            float k = sceik(mc);
+            return kc * (f + 2.0f * n * k);
         }
     }
     else if (mc < 0.0f)
@@ -282,11 +246,6 @@ float rgelf(float phi, float m)
             f = copysignf(f, phi);
 
             return k * f;
-        }
-        else if (not isnan(phi))
-        {
-            feraiseexcept(FE_INVALID);
-            return nanf("");
         }
     }
 
@@ -328,11 +287,12 @@ float racn(float c, float mc)
     }
 
     float f = 1.0f;
+    float c0 = c;
 
     for (int i = 1; i <= 10; ++i)
     {
         float d = sqrtf(mc + m * yc);
-        yc = (c + d) / (1.0f + d);
+        yc = (c0 + d) / (1.0f + d);
         f = f * 2.0f;
 
         if (yc > 0.5f)
@@ -342,10 +302,10 @@ float racn(float c, float mc)
             return f * rasn(s, m);
         }
 
-        c = sqrtf(yc);
+        c0 = sqrtf(yc);
     }
 
-    feraiseexcept(FE_INVALID);
+    RuntimeWarning(yc <= 0.5f, "Failed to converge after 10 iterations.", RAISE(c), RAISE(mc));
 
     float y = 1.0f - yc;
     float s = sqrtf(y);
@@ -368,13 +328,10 @@ float rasn(float s, float m)
         f = f * 2.0f;
 
         if (y < del)
-        {
-            s = sqrtf(y);
-            return f * s * rserf(y, m);
-        }
+            break;
     }
 
-    feraiseexcept(FE_INVALID);
+    RuntimeWarning(y >= del, "Failed to converge after 10 iterations.", RAISE(s), RAISE(m));
 
     s = sqrtf(y);
     return f * s * serf(y, m);

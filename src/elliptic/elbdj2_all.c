@@ -1,10 +1,9 @@
-#include <fenv.h>
-#include <iso646.h>
 #include <math.h>
 
 #include "cei2.h"
 #include "elbdj2_all.h"
 #include "gelbd.h"
+#include "warnings.h"
 
 void elbdj2(double phi, double phic, double n, double mc, double *b, double *d, double *j)
 {
@@ -58,7 +57,7 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
 
     enum
     {
-        IMAX = 40,
+        IMAX = 40
     };
 
     static const double one_minus_B[] = {
@@ -211,6 +210,7 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
             if (y[0] > 0.5)
             {
                 double x = 1.0 - y[0];
+
                 for (int i = 0; i <= IMAX - 1; ++i)
                 {
                     c[i] = sqrt(x);
@@ -227,13 +227,13 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
                     y[i + 1] = 1.0 - x;
                 }
 
+                RuntimeWarning(is == 0, "Failed to converge after 40 iterations.", RAISE(nc), RAISE(mc));
+
                 if (is == 0)
-                {
-                    feraiseexcept(FE_INVALID);
                     is = IMAX;
-                }
             }
 
+            int ie = 0;
             for (int i = is; i <= IMAX - 1; ++i)
             {
                 c[i] = sqrt(1.0 - y[i]);
@@ -242,16 +242,15 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
 
                 if (fabs(y[i + 1]) < 0.325)
                 {
-                    is = i;
+                    ie = i + 1;
                     break;
                 }
             }
 
-            if (is >= IMAX)
-            {
-                feraiseexcept(FE_INVALID);
-                is = IMAX - 1;
-            }
+            RuntimeWarning(ie == 0 && is < IMAX, "Failed to converge after 40 iterations.", RAISE(nc), RAISE(mc));
+
+            if (ie == 0)
+                ie = IMAX;
 
             double a[IMAX + 2];
             a[0] = celk / m;
@@ -259,7 +258,7 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
 
             *celj = a[1];
             double yi = 1.0;
-            double ye = y[is + 1];
+            double ye = y[ie];
 
             for (int i = 1; i <= IMAX; ++i)
             {
@@ -273,7 +272,7 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
                 *celj = *celj + dj;
             }
 
-            for (int i = is; i >= 0; --i)
+            for (int i = ie - 1; i >= 0; --i)
             {
                 *celj = (2.0 * (c[i] + d[i]) * *celj - y[i] * celk) / (c[i] * d[i] * (1.0 + c[i]) * (1.0 + d[i]));
             }
@@ -319,9 +318,6 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
     }
     else
     {
-        if (not isnan(mc))
-            feraiseexcept(FE_INVALID);
-
         *celb = *celd = *celj = nan("");
         return;
     }
@@ -364,11 +360,10 @@ void elsbdj(double s, double n, double mc, double *b, double *d, double *j)
             break;
     }
 
+    RuntimeWarning(i > 10, "Failed to converge after 10 iterations.", RAISE(s), RAISE(n), RAISE(mc));
+
     if (i > 10)
-    {
-        feraiseexcept(FE_INVALID);
         i = 10;
-    }
 
     serbd(y, m, b, d);
     *b = ss[i] * *b;
@@ -390,237 +385,237 @@ void elsbdj(double s, double n, double mc, double *b, double *d, double *j)
 
 double serj(double y, double n, double m)
 {
-    const double J100 = 1.0 / 3.0;
+    static const double J100 = 1.0 / 3.0;
 
-    const double J200 = 1.0 / 10.0;
-    const double J201 = 2.0 / 10.0;
-    const double J210 = 1.0 / 10.0;
+    static const double J200 = 1.0 / 10.0;
+    static const double J201 = 2.0 / 10.0;
+    static const double J210 = 1.0 / 10.0;
 
-    const double J300 = 3.0 / 56.0;
-    const double J301 = 4.0 / 56.0;
-    const double J302 = 8.0 / 56.0;
-    const double J310 = 2.0 / 56.0;
-    const double J311 = 4.0 / 56.0;
-    const double J320 = 3.0 / 56.0;
+    static const double J300 = 3.0 / 56.0;
+    static const double J301 = 4.0 / 56.0;
+    static const double J302 = 8.0 / 56.0;
+    static const double J310 = 2.0 / 56.0;
+    static const double J311 = 4.0 / 56.0;
+    static const double J320 = 3.0 / 56.0;
 
-    const double J400 = 5.0 / 144.0;
-    const double J401 = 6.0 / 144.0;
-    const double J402 = 8.0 / 144.0;
-    const double J403 = 16.0 / 144.0;
-    const double J410 = 3.0 / 144.0;
-    const double J411 = 4.0 / 144.0;
-    const double J412 = 8.0 / 144.0;
-    const double J420 = 3.0 / 144.0;
-    const double J421 = 6.0 / 144.0;
-    const double J430 = 5.0 / 144.0;
+    static const double J400 = 5.0 / 144.0;
+    static const double J401 = 6.0 / 144.0;
+    static const double J402 = 8.0 / 144.0;
+    static const double J403 = 16.0 / 144.0;
+    static const double J410 = 3.0 / 144.0;
+    static const double J411 = 4.0 / 144.0;
+    static const double J412 = 8.0 / 144.0;
+    static const double J420 = 3.0 / 144.0;
+    static const double J421 = 6.0 / 144.0;
+    static const double J430 = 5.0 / 144.0;
 
-    const double J500 = 35.0 / 1408.0;
-    const double J501 = 40.0 / 1408.0;
-    const double J502 = 48.0 / 1408.0;
-    const double J503 = 64.0 / 1408.0;
-    const double J504 = 128.0 / 1408.0;
-    const double J510 = 20.0 / 1408.0;
-    const double J511 = 24.0 / 1408.0;
-    const double J512 = 32.0 / 1408.0;
-    const double J513 = 64.0 / 1408.0;
-    const double J520 = 18.0 / 1408.0;
-    const double J521 = 24.0 / 1408.0;
-    const double J522 = 48.0 / 1408.0;
-    const double J530 = 20.0 / 1408.0;
-    const double J531 = 40.0 / 1408.0;
-    const double J540 = 35.0 / 1408.0;
+    static const double J500 = 35.0 / 1408.0;
+    static const double J501 = 40.0 / 1408.0;
+    static const double J502 = 48.0 / 1408.0;
+    static const double J503 = 64.0 / 1408.0;
+    static const double J504 = 128.0 / 1408.0;
+    static const double J510 = 20.0 / 1408.0;
+    static const double J511 = 24.0 / 1408.0;
+    static const double J512 = 32.0 / 1408.0;
+    static const double J513 = 64.0 / 1408.0;
+    static const double J520 = 18.0 / 1408.0;
+    static const double J521 = 24.0 / 1408.0;
+    static const double J522 = 48.0 / 1408.0;
+    static const double J530 = 20.0 / 1408.0;
+    static const double J531 = 40.0 / 1408.0;
+    static const double J540 = 35.0 / 1408.0;
 
-    const double J600 = 63.0 / 3328.0;
-    const double J601 = 70.0 / 3328.0;
-    const double J602 = 80.0 / 3328.0;
-    const double J603 = 96.0 / 3328.0;
-    const double J604 = 128.0 / 3328.0;
-    const double J605 = 256.0 / 3328.0;
-    const double J610 = 35.0 / 3328.0;
-    const double J611 = 40.0 / 3328.0;
-    const double J612 = 48.0 / 3328.0;
-    const double J613 = 64.0 / 3328.0;
-    const double J614 = 128.0 / 3328.0;
-    const double J620 = 30.0 / 3328.0;
-    const double J621 = 36.0 / 3328.0;
-    const double J622 = 48.0 / 3328.0;
-    const double J623 = 96.0 / 3328.0;
-    const double J630 = 30.0 / 3328.0;
-    const double J631 = 40.0 / 3328.0;
-    const double J632 = 80.0 / 3328.0;
-    const double J640 = 35.0 / 3328.0;
-    const double J641 = 70.0 / 3328.0;
-    const double J650 = 63.0 / 3328.0;
+    static const double J600 = 63.0 / 3328.0;
+    static const double J601 = 70.0 / 3328.0;
+    static const double J602 = 80.0 / 3328.0;
+    static const double J603 = 96.0 / 3328.0;
+    static const double J604 = 128.0 / 3328.0;
+    static const double J605 = 256.0 / 3328.0;
+    static const double J610 = 35.0 / 3328.0;
+    static const double J611 = 40.0 / 3328.0;
+    static const double J612 = 48.0 / 3328.0;
+    static const double J613 = 64.0 / 3328.0;
+    static const double J614 = 128.0 / 3328.0;
+    static const double J620 = 30.0 / 3328.0;
+    static const double J621 = 36.0 / 3328.0;
+    static const double J622 = 48.0 / 3328.0;
+    static const double J623 = 96.0 / 3328.0;
+    static const double J630 = 30.0 / 3328.0;
+    static const double J631 = 40.0 / 3328.0;
+    static const double J632 = 80.0 / 3328.0;
+    static const double J640 = 35.0 / 3328.0;
+    static const double J641 = 70.0 / 3328.0;
+    static const double J650 = 63.0 / 3328.0;
 
-    const double J700 = 231.0 / 15360.0;
-    const double J701 = 252.0 / 15360.0;
-    const double J702 = 280.0 / 15360.0;
-    const double J703 = 320.0 / 15360.0;
-    const double J704 = 384.0 / 15360.0;
-    const double J705 = 512.0 / 15360.0;
-    const double J706 = 1024.0 / 15360.0;
-    const double J710 = 126.0 / 15360.0;
-    const double J711 = 140.0 / 15360.0;
-    const double J712 = 160.0 / 15360.0;
-    const double J713 = 192.0 / 15360.0;
-    const double J714 = 256.0 / 15360.0;
-    const double J715 = 512.0 / 15360.0;
-    const double J720 = 105.0 / 15360.0;
-    const double J721 = 120.0 / 15360.0;
-    const double J722 = 144.0 / 15360.0;
-    const double J723 = 192.0 / 15360.0;
-    const double J724 = 384.0 / 15360.0;
-    const double J730 = 100.0 / 15360.0;
-    const double J731 = 120.0 / 15360.0;
-    const double J732 = 160.0 / 15360.0;
-    const double J733 = 320.0 / 15360.0;
-    const double J740 = 105.0 / 15360.0;
-    const double J741 = 140.0 / 15360.0;
-    const double J742 = 280.0 / 15360.0;
-    const double J750 = 126.0 / 15360.0;
-    const double J751 = 252.0 / 15360.0;
-    const double J760 = 231.0 / 15360.0;
+    static const double J700 = 231.0 / 15360.0;
+    static const double J701 = 252.0 / 15360.0;
+    static const double J702 = 280.0 / 15360.0;
+    static const double J703 = 320.0 / 15360.0;
+    static const double J704 = 384.0 / 15360.0;
+    static const double J705 = 512.0 / 15360.0;
+    static const double J706 = 1024.0 / 15360.0;
+    static const double J710 = 126.0 / 15360.0;
+    static const double J711 = 140.0 / 15360.0;
+    static const double J712 = 160.0 / 15360.0;
+    static const double J713 = 192.0 / 15360.0;
+    static const double J714 = 256.0 / 15360.0;
+    static const double J715 = 512.0 / 15360.0;
+    static const double J720 = 105.0 / 15360.0;
+    static const double J721 = 120.0 / 15360.0;
+    static const double J722 = 144.0 / 15360.0;
+    static const double J723 = 192.0 / 15360.0;
+    static const double J724 = 384.0 / 15360.0;
+    static const double J730 = 100.0 / 15360.0;
+    static const double J731 = 120.0 / 15360.0;
+    static const double J732 = 160.0 / 15360.0;
+    static const double J733 = 320.0 / 15360.0;
+    static const double J740 = 105.0 / 15360.0;
+    static const double J741 = 140.0 / 15360.0;
+    static const double J742 = 280.0 / 15360.0;
+    static const double J750 = 126.0 / 15360.0;
+    static const double J751 = 252.0 / 15360.0;
+    static const double J760 = 231.0 / 15360.0;
 
-    const double J800 = 429.0 / 34816.0;
-    const double J801 = 462.0 / 34816.0;
-    const double J802 = 504.0 / 34816.0;
-    const double J803 = 560.0 / 34816.0;
-    const double J804 = 640.0 / 34816.0;
-    const double J805 = 768.0 / 34816.0;
-    const double J806 = 1024.0 / 34816.0;
-    const double J807 = 2048.0 / 34816.0;
-    const double J810 = 231.0 / 34816.0;
-    const double J811 = 252.0 / 34816.0;
-    const double J812 = 280.0 / 34816.0;
-    const double J813 = 320.0 / 34816.0;
-    const double J814 = 384.0 / 34816.0;
-    const double J815 = 512.0 / 34816.0;
-    const double J816 = 1024.0 / 34816.0;
-    const double J820 = 189.0 / 34816.0;
-    const double J821 = 210.0 / 34816.0;
-    const double J822 = 240.0 / 34816.0;
-    const double J823 = 288.0 / 34816.0;
-    const double J824 = 284.0 / 34816.0;
-    const double J825 = 768.0 / 34816.0;
-    const double J830 = 175.0 / 34816.0;
-    const double J831 = 200.0 / 34816.0;
-    const double J832 = 240.0 / 34816.0;
-    const double J833 = 320.0 / 34816.0;
-    const double J834 = 640.0 / 34816.0;
-    const double J840 = 175.0 / 34816.0;
-    const double J841 = 210.0 / 34816.0;
-    const double J842 = 280.0 / 34816.0;
-    const double J843 = 560.0 / 34816.0;
-    const double J850 = 189.0 / 34816.0;
-    const double J851 = 252.0 / 34816.0;
-    const double J852 = 504.0 / 34816.0;
-    const double J860 = 231.0 / 34816.0;
-    const double J861 = 462.0 / 34816.0;
-    const double J870 = 429.0 / 34816.0;
+    static const double J800 = 429.0 / 34816.0;
+    static const double J801 = 462.0 / 34816.0;
+    static const double J802 = 504.0 / 34816.0;
+    static const double J803 = 560.0 / 34816.0;
+    static const double J804 = 640.0 / 34816.0;
+    static const double J805 = 768.0 / 34816.0;
+    static const double J806 = 1024.0 / 34816.0;
+    static const double J807 = 2048.0 / 34816.0;
+    static const double J810 = 231.0 / 34816.0;
+    static const double J811 = 252.0 / 34816.0;
+    static const double J812 = 280.0 / 34816.0;
+    static const double J813 = 320.0 / 34816.0;
+    static const double J814 = 384.0 / 34816.0;
+    static const double J815 = 512.0 / 34816.0;
+    static const double J816 = 1024.0 / 34816.0;
+    static const double J820 = 189.0 / 34816.0;
+    static const double J821 = 210.0 / 34816.0;
+    static const double J822 = 240.0 / 34816.0;
+    static const double J823 = 288.0 / 34816.0;
+    static const double J824 = 284.0 / 34816.0;
+    static const double J825 = 768.0 / 34816.0;
+    static const double J830 = 175.0 / 34816.0;
+    static const double J831 = 200.0 / 34816.0;
+    static const double J832 = 240.0 / 34816.0;
+    static const double J833 = 320.0 / 34816.0;
+    static const double J834 = 640.0 / 34816.0;
+    static const double J840 = 175.0 / 34816.0;
+    static const double J841 = 210.0 / 34816.0;
+    static const double J842 = 280.0 / 34816.0;
+    static const double J843 = 560.0 / 34816.0;
+    static const double J850 = 189.0 / 34816.0;
+    static const double J851 = 252.0 / 34816.0;
+    static const double J852 = 504.0 / 34816.0;
+    static const double J860 = 231.0 / 34816.0;
+    static const double J861 = 462.0 / 34816.0;
+    static const double J870 = 429.0 / 34816.0;
 
-    const double J900 = 6435.0 / 622592.0;
-    const double J901 = 6864.0 / 622592.0;
-    const double J902 = 7392.0 / 622592.0;
-    const double J903 = 8064.0 / 622592.0;
-    const double J904 = 8960.0 / 622592.0;
-    const double J905 = 10240.0 / 622592.0;
-    const double J906 = 12288.0 / 622592.0;
-    const double J907 = 16384.0 / 622592.0;
-    const double J908 = 32768.0 / 622592.0;
-    const double J910 = 3432.0 / 622592.0;
-    const double J911 = 3696.0 / 622592.0;
-    const double J912 = 4032.0 / 622592.0;
-    const double J913 = 4480.0 / 622592.0;
-    const double J914 = 5120.0 / 622592.0;
-    const double J915 = 6144.0 / 622592.0;
-    const double J916 = 8192.0 / 622592.0;
-    const double J917 = 16384.0 / 622592.0;
-    const double J920 = 2772.0 / 622592.0;
-    const double J921 = 3024.0 / 622592.0;
-    const double J922 = 3360.0 / 622592.0;
-    const double J923 = 3840.0 / 622592.0;
-    const double J924 = 4608.0 / 622592.0;
-    const double J925 = 6144.0 / 622592.0;
-    const double J926 = 12288.0 / 622592.0;
-    const double J930 = 2520.0 / 622592.0;
-    const double J931 = 2800.0 / 622592.0;
-    const double J932 = 3200.0 / 622592.0;
-    const double J933 = 3840.0 / 622592.0;
-    const double J934 = 5120.0 / 622592.0;
-    const double J935 = 10240.0 / 622592.0;
-    const double J940 = 2450.0 / 622592.0;
-    const double J941 = 2800.0 / 622592.0;
-    const double J942 = 3360.0 / 622592.0;
-    const double J943 = 4480.0 / 622592.0;
-    const double J944 = 8960.0 / 622592.0;
-    const double J950 = 2520.0 / 622592.0;
-    const double J951 = 3024.0 / 622592.0;
-    const double J952 = 4032.0 / 622592.0;
-    const double J953 = 8064.0 / 622592.0;
-    const double J960 = 2772.0 / 622592.0;
-    const double J961 = 3696.0 / 622592.0;
-    const double J962 = 7392.0 / 622592.0;
-    const double J970 = 3432.0 / 622592.0;
-    const double J971 = 6864.0 / 622592.0;
-    const double J980 = 6435.0 / 622592.0;
+    static const double J900 = 6435.0 / 622592.0;
+    static const double J901 = 6864.0 / 622592.0;
+    static const double J902 = 7392.0 / 622592.0;
+    static const double J903 = 8064.0 / 622592.0;
+    static const double J904 = 8960.0 / 622592.0;
+    static const double J905 = 10240.0 / 622592.0;
+    static const double J906 = 12288.0 / 622592.0;
+    static const double J907 = 16384.0 / 622592.0;
+    static const double J908 = 32768.0 / 622592.0;
+    static const double J910 = 3432.0 / 622592.0;
+    static const double J911 = 3696.0 / 622592.0;
+    static const double J912 = 4032.0 / 622592.0;
+    static const double J913 = 4480.0 / 622592.0;
+    static const double J914 = 5120.0 / 622592.0;
+    static const double J915 = 6144.0 / 622592.0;
+    static const double J916 = 8192.0 / 622592.0;
+    static const double J917 = 16384.0 / 622592.0;
+    static const double J920 = 2772.0 / 622592.0;
+    static const double J921 = 3024.0 / 622592.0;
+    static const double J922 = 3360.0 / 622592.0;
+    static const double J923 = 3840.0 / 622592.0;
+    static const double J924 = 4608.0 / 622592.0;
+    static const double J925 = 6144.0 / 622592.0;
+    static const double J926 = 12288.0 / 622592.0;
+    static const double J930 = 2520.0 / 622592.0;
+    static const double J931 = 2800.0 / 622592.0;
+    static const double J932 = 3200.0 / 622592.0;
+    static const double J933 = 3840.0 / 622592.0;
+    static const double J934 = 5120.0 / 622592.0;
+    static const double J935 = 10240.0 / 622592.0;
+    static const double J940 = 2450.0 / 622592.0;
+    static const double J941 = 2800.0 / 622592.0;
+    static const double J942 = 3360.0 / 622592.0;
+    static const double J943 = 4480.0 / 622592.0;
+    static const double J944 = 8960.0 / 622592.0;
+    static const double J950 = 2520.0 / 622592.0;
+    static const double J951 = 3024.0 / 622592.0;
+    static const double J952 = 4032.0 / 622592.0;
+    static const double J953 = 8064.0 / 622592.0;
+    static const double J960 = 2772.0 / 622592.0;
+    static const double J961 = 3696.0 / 622592.0;
+    static const double J962 = 7392.0 / 622592.0;
+    static const double J970 = 3432.0 / 622592.0;
+    static const double J971 = 6864.0 / 622592.0;
+    static const double J980 = 6435.0 / 622592.0;
 
-    const double JA00 = 12155.0 / 1376256.0;
-    const double JA01 = 12870.0 / 1376256.0;
-    const double JA02 = 13728.0 / 1376256.0;
-    const double JA03 = 14784.0 / 1376256.0;
-    const double JA04 = 16128.0 / 1376256.0;
-    const double JA05 = 17920.0 / 1376256.0;
-    const double JA06 = 20480.0 / 1376256.0;
-    const double JA07 = 24576.0 / 1376256.0;
-    const double JA08 = 32768.0 / 1376256.0;
-    const double JA09 = 65536.0 / 1376256.0;
-    const double JA10 = 6435.0 / 1376256.0;
-    const double JA11 = 6864.0 / 1376256.0;
-    const double JA12 = 7392.0 / 1376256.0;
-    const double JA13 = 8064.0 / 1376256.0;
-    const double JA14 = 8960.0 / 1376256.0;
-    const double JA15 = 10240.0 / 1376256.0;
-    const double JA16 = 12288.0 / 1376256.0;
-    const double JA17 = 16384.0 / 1376256.0;
-    const double JA18 = 32768.0 / 1376256.0;
-    const double JA20 = 5148.0 / 1376256.0;
-    const double JA21 = 5544.0 / 1376256.0;
-    const double JA22 = 6048.0 / 1376256.0;
-    const double JA23 = 6720.0 / 1376256.0;
-    const double JA24 = 7680.0 / 1376256.0;
-    const double JA25 = 9216.0 / 1376256.0;
-    const double JA26 = 12288.0 / 1376256.0;
-    const double JA27 = 24576.0 / 1376256.0;
-    const double JA30 = 4620.0 / 1376256.0;
-    const double JA31 = 5040.0 / 1376256.0;
-    const double JA32 = 5600.0 / 1376256.0;
-    const double JA33 = 6400.0 / 1376256.0;
-    const double JA34 = 7680.0 / 1376256.0;
-    const double JA35 = 10240.0 / 1376256.0;
-    const double JA36 = 20480.0 / 1376256.0;
-    const double JA40 = 4410.0 / 1376256.0;
-    const double JA41 = 4900.0 / 1376256.0;
-    const double JA42 = 5600.0 / 1376256.0;
-    const double JA43 = 6720.0 / 1376256.0;
-    const double JA44 = 8960.0 / 1376256.0;
-    const double JA45 = 17920.0 / 1376256.0;
-    const double JA50 = 4410.0 / 1376256.0;
-    const double JA51 = 5040.0 / 1376256.0;
-    const double JA52 = 6048.0 / 1376256.0;
-    const double JA53 = 8064.0 / 1376256.0;
-    const double JA54 = 16128.0 / 1376256.0;
-    const double JA60 = 4620.0 / 1376256.0;
-    const double JA61 = 5544.0 / 1376256.0;
-    const double JA62 = 7392.0 / 1376256.0;
-    const double JA63 = 14784.0 / 1376256.0;
-    const double JA70 = 5148.0 / 1376256.0;
-    const double JA71 = 6864.0 / 1376256.0;
-    const double JA72 = 13728.0 / 1376256.0;
-    const double JA80 = 6435.0 / 1376256.0;
-    const double JA81 = 12870.0 / 1376256.0;
-    const double JA90 = 12155.0 / 1376256.0;
+    static const double JA00 = 12155.0 / 1376256.0;
+    static const double JA01 = 12870.0 / 1376256.0;
+    static const double JA02 = 13728.0 / 1376256.0;
+    static const double JA03 = 14784.0 / 1376256.0;
+    static const double JA04 = 16128.0 / 1376256.0;
+    static const double JA05 = 17920.0 / 1376256.0;
+    static const double JA06 = 20480.0 / 1376256.0;
+    static const double JA07 = 24576.0 / 1376256.0;
+    static const double JA08 = 32768.0 / 1376256.0;
+    static const double JA09 = 65536.0 / 1376256.0;
+    static const double JA10 = 6435.0 / 1376256.0;
+    static const double JA11 = 6864.0 / 1376256.0;
+    static const double JA12 = 7392.0 / 1376256.0;
+    static const double JA13 = 8064.0 / 1376256.0;
+    static const double JA14 = 8960.0 / 1376256.0;
+    static const double JA15 = 10240.0 / 1376256.0;
+    static const double JA16 = 12288.0 / 1376256.0;
+    static const double JA17 = 16384.0 / 1376256.0;
+    static const double JA18 = 32768.0 / 1376256.0;
+    static const double JA20 = 5148.0 / 1376256.0;
+    static const double JA21 = 5544.0 / 1376256.0;
+    static const double JA22 = 6048.0 / 1376256.0;
+    static const double JA23 = 6720.0 / 1376256.0;
+    static const double JA24 = 7680.0 / 1376256.0;
+    static const double JA25 = 9216.0 / 1376256.0;
+    static const double JA26 = 12288.0 / 1376256.0;
+    static const double JA27 = 24576.0 / 1376256.0;
+    static const double JA30 = 4620.0 / 1376256.0;
+    static const double JA31 = 5040.0 / 1376256.0;
+    static const double JA32 = 5600.0 / 1376256.0;
+    static const double JA33 = 6400.0 / 1376256.0;
+    static const double JA34 = 7680.0 / 1376256.0;
+    static const double JA35 = 10240.0 / 1376256.0;
+    static const double JA36 = 20480.0 / 1376256.0;
+    static const double JA40 = 4410.0 / 1376256.0;
+    static const double JA41 = 4900.0 / 1376256.0;
+    static const double JA42 = 5600.0 / 1376256.0;
+    static const double JA43 = 6720.0 / 1376256.0;
+    static const double JA44 = 8960.0 / 1376256.0;
+    static const double JA45 = 17920.0 / 1376256.0;
+    static const double JA50 = 4410.0 / 1376256.0;
+    static const double JA51 = 5040.0 / 1376256.0;
+    static const double JA52 = 6048.0 / 1376256.0;
+    static const double JA53 = 8064.0 / 1376256.0;
+    static const double JA54 = 16128.0 / 1376256.0;
+    static const double JA60 = 4620.0 / 1376256.0;
+    static const double JA61 = 5544.0 / 1376256.0;
+    static const double JA62 = 7392.0 / 1376256.0;
+    static const double JA63 = 14784.0 / 1376256.0;
+    static const double JA70 = 5148.0 / 1376256.0;
+    static const double JA71 = 6864.0 / 1376256.0;
+    static const double JA72 = 13728.0 / 1376256.0;
+    static const double JA80 = 6435.0 / 1376256.0;
+    static const double JA81 = 12870.0 / 1376256.0;
+    static const double JA90 = 12155.0 / 1376256.0;
 
-    const double J1 = J100;
+    static const double J1 = J100;
     double J2 = J200 + n * J201 + m * J210;
     double J3 = J300 + n * (J301 + n * J302) + m * (J310 + n * J311 + m * J320);
     double J4 = J400 + n * (J401 + n * (J402 + n * J403)) + m * (J410 + n * (J411 + n * J412) + m * (J420 + n * J421 + m * J430));
