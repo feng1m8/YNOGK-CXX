@@ -6,7 +6,7 @@
 
 double gelf(double phi, double m)
 {
-    static const double PI = 3.141592653589793238462;
+    static const double PI = 3.1415926535897932384626433832795;
 
     double mc = 1.0 - m;
 
@@ -100,21 +100,23 @@ double acn(double c, double mc)
     }
 
     double f = 1.0;
-    double c0 = c;
-
-    for (int i = 1; i <= 20; ++i)
     {
-        double d = sqrt(mc + m * yc);
-        yc = (c0 + d) / (1.0 + d);
-        f = f * 2.0;
+        double c0 = c;
+        int i;
+        for (i = 1; i <= 20; ++i)
+        {
+            double d = sqrt(mc + m * yc);
+            yc = (c + d) / (1.0 + d);
+            f = f * 2.0;
 
-        if (yc > 0.5)
-            break;
+            if (yc > 0.5)
+                break;
 
-        c0 = sqrt(yc);
+            c = sqrt(yc);
+        }
+
+        RuntimeWarning(i > 20, MESSAGE("Failed to converge after %d iterations.", i), WITH(c0), WITH(mc));
     }
-
-    RuntimeWarning(yc <= 0.5, "Failed to converge after 20 iterations.", WITH(c), WITH(mc));
 
     double y = 1.0 - yc;
     double s = sqrt(y);
@@ -130,17 +132,19 @@ double asn(double s, double m)
         return s * serf(y, m);
 
     double f = 1.0;
-
-    for (int j = 1; j <= 20; ++j)
     {
-        y = y / ((1.0 + sqrt(1.0 - y)) * (1.0 + sqrt(1.0 - m * y)));
-        f = f * 2.0;
+        int j;
+        for (j = 1; j <= 20; ++j)
+        {
+            y = y / ((1.0 + sqrt(1.0 - y)) * (1.0 + sqrt(1.0 - m * y)));
+            f = f * 2.0;
 
-        if (y < del)
-            break;
+            if (y < del)
+                break;
+        }
+
+        RuntimeWarning(j > 20, MESSAGE("Failed to converge after %d iterations.", j), WITH(s), WITH(m));
     }
-
-    RuntimeWarning(y >= del, "Failed to converge after 20 iterations.", WITH(s), WITH(m));
 
     s = sqrt(y);
     return f * s * serf(y, m);
@@ -193,7 +197,7 @@ double serf(double y, double m)
 
 float rgelf(float phi, float m)
 {
-    static const float PI = 3.141592653589793238462f;
+    static const float PI = 3.1415926535897932384626433832795f;
 
     float mc = 1.0f - m;
 
@@ -279,7 +283,7 @@ float racn(float c, float mc)
     float m = 1.0f - mc;
     float yc = c * c;
 
-    if (yc > 0.5)
+    if (yc > 0.5f)
     {
         float y = 1.0f - yc;
         float s = sqrtf(y);
@@ -287,25 +291,23 @@ float racn(float c, float mc)
     }
 
     float f = 1.0f;
-    float c0 = c;
-
-    for (int i = 1; i <= 10; ++i)
     {
-        float d = sqrtf(mc + m * yc);
-        yc = (c0 + d) / (1.0f + d);
-        f = f * 2.0f;
-
-        if (yc > 0.5f)
+        float c0 = c;
+        int i;
+        for (i = 1; i <= 10; ++i)
         {
-            float y = 1.0f - yc;
-            float s = sqrtf(y);
-            return f * rasn(s, m);
+            float d = sqrtf(mc + m * yc);
+            yc = (c + d) / (1.0f + d);
+            f = f * 2.0f;
+
+            if (yc > 0.5f)
+                break;
+
+            c = sqrtf(yc);
         }
 
-        c0 = sqrtf(yc);
+        RuntimeWarning(i > 10, MESSAGE("Failed to converge after %d iterations.", i), WITH(c0), WITH(mc));
     }
-
-    RuntimeWarning(yc <= 0.5f, "Failed to converge after 10 iterations.", WITH(c), WITH(mc));
 
     float y = 1.0f - yc;
     float s = sqrtf(y);
@@ -321,17 +323,19 @@ float rasn(float s, float m)
         return s * rserf(y, m);
 
     float f = 1.0f;
-
-    for (int j = 1; j <= 10; ++j)
     {
-        y = y / ((1.0f + sqrtf(1.0f - y)) * (1.0f + sqrtf(1.0f - m * y)));
-        f = f * 2.0f;
+        int j;
+        for (j = 1; j <= 10; ++j)
+        {
+            y = y / ((1.0f + sqrtf(1.0f - y)) * (1.0f + sqrtf(1.0f - m * y)));
+            f = f * 2.0f;
 
-        if (y < del)
-            break;
+            if (y < del)
+                break;
+        }
+
+        RuntimeWarning(j > 10, MESSAGE("Failed to converge after %d iterations.", j), WITH(s), WITH(m));
     }
-
-    RuntimeWarning(y >= del, "Failed to converge after 10 iterations.", WITH(s), WITH(m));
 
     s = sqrtf(y);
     return f * s * serf(y, m);

@@ -6,7 +6,7 @@
 
 void gscd(double u, double mc, double *s, double *c, double *d)
 {
-    static const double PI = 3.1415926535897932384626433;
+    static const double PI = 3.1415926535897932384626433832795;
 
     if (isnan(u))
     {
@@ -180,7 +180,7 @@ void scd2(double u, double mc, double *s, double *c, double *d)
 
 void rgscd(float u, float mc, float *s, float *c, float *d)
 {
-    static const float PI = 3.1415926535897932384626433f;
+    static const float PI = 3.1415926535897932384626433832795f;
 
     if (isnan(u))
     {

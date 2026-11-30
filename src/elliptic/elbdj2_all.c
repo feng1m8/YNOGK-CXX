@@ -30,13 +30,17 @@ void elbdj2(double phi, double phic, double n, double mc, double *b, double *d, 
         *b = bc - (*b - sz);
         *d = dc - (*d + sz);
         *j = jc - (*j + uatan(t, h));
+        return;
+    }
+
+    double v = mc * (1.0 - x);
+
+    if (v < x * d2)
+    {
+        return elsbdj(sqrt(1.0 - x), n, mc, b, d, j);
     }
     else
     {
-        double v = mc * (1.0 - x);
-        if (v < x * d2)
-            return elsbdj(sqrt(1.0 - x), n, mc, b, d, j);
-
         double t2 = (1.0 - x) / d2;
         elsbdj(sqrt(1.0 - mc * t2), n, mc, b, d, j);
 
@@ -48,12 +52,13 @@ void elbdj2(double phi, double phic, double n, double mc, double *b, double *d, 
         *b = bc - (*b - sz);
         *d = dc - (*d + sz);
         *j = jc - (*j + uatan(t, h));
+        return;
     }
 }
 
 void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
 {
-    static const double PI = 3.1415926535897932;
+    static const double PI = 3.1415926535897932384626433832795;
 
     enum
     {
@@ -206,12 +211,12 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
             double y[IMAX + 1];
             y[0] = n / m;
 
-            int is = 0;
+            int i = 0;
             if (y[0] > 0.5)
             {
                 double x = 1.0 - y[0];
 
-                for (int i = 0; i <= IMAX - 1; ++i)
+                for (i = 0; i <= IMAX - 1; ++i)
                 {
                     c[i] = sqrt(x);
                     d[i] = sqrt(mc + m * x);
@@ -220,21 +225,17 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
                     if (x > 0.5)
                     {
                         y[i + 1] = y[i] / ((1.0 + c[i]) * (1.0 + d[i]));
-                        is = i + 1;
+                        i = i + 1;
                         break;
                     }
 
                     y[i + 1] = 1.0 - x;
                 }
 
-                RuntimeWarning(is == 0, "Failed to converge after 40 iterations.", WITH(nc), WITH(mc));
-
-                if (is == 0)
-                    is = IMAX;
+                RuntimeWarning(x <= 0.5, MESSAGE("Failed to converge after %d iterations.", i), WITH(nc), WITH(mc));
             }
 
-            int ie = 0;
-            for (int i = is; i <= IMAX - 1; ++i)
+            for (; i <= IMAX - 1; ++i)
             {
                 c[i] = sqrt(1.0 - y[i]);
                 d[i] = sqrt(1.0 - m * y[i]);
@@ -242,15 +243,12 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
 
                 if (fabs(y[i + 1]) < 0.325)
                 {
-                    ie = i + 1;
+                    i = i + 1;
                     break;
                 }
             }
 
-            RuntimeWarning(ie == 0 && is < IMAX, "Failed to converge after 40 iterations.", WITH(nc), WITH(mc));
-
-            if (ie == 0)
-                ie = IMAX;
+            RuntimeWarning(i >= IMAX && fabs(y[i]) >= 0.325, MESSAGE("Failed to converge after %d iterations.", i), WITH(nc), WITH(mc));
 
             double a[IMAX + 2];
             a[0] = celk / m;
@@ -258,13 +256,13 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
 
             *celj = a[1];
             double yi = 1.0;
-            double ye = y[ie];
+            double ye = y[i];
 
-            for (int i = 1; i <= IMAX; ++i)
+            for (int k = 1; k <= IMAX; ++k)
             {
                 yi = yi * ye;
-                a[i + 1] = one_minus_B[i - 1] * m1 * a[i] + two_B_minus_1[i - 1] * m * a[i - 1];
-                double dj = a[i + 1] * yi;
+                a[k + 1] = one_minus_B[k - 1] * m1 * a[k] + two_B_minus_1[k - 1] * m * a[k - 1];
+                double dj = a[k + 1] * yi;
 
                 if (fabs(dj) < 1.11e-16 * fabs(*celj))
                     break;
@@ -272,7 +270,7 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
                 *celj = *celj + dj;
             }
 
-            for (int i = ie - 1; i >= 0; --i)
+            for (i = i - 1; i >= 0; --i)
             {
                 *celj = (2.0 * (c[i] + d[i]) * *celj - y[i] * celk) / (c[i] * d[i] * (1.0 + c[i]) * (1.0 + d[i]));
             }
@@ -328,6 +326,7 @@ void elsbdj(double s, double n, double mc, double *b, double *d, double *j)
     static const double del = 0.01622;
 
     double m = 1.0 - mc;
+    double h = n * (1.0 - n) * (n - m);
     double y = s * s;
 
     if (y < del)
@@ -359,8 +358,7 @@ void elsbdj(double s, double n, double mc, double *b, double *d, double *j)
         if (y < del)
             break;
     }
-
-    RuntimeWarning(i > 10, "Failed to converge after 10 iterations.", WITH(s), WITH(n), WITH(mc));
+    RuntimeWarning(i > 10, MESSAGE("Failed to converge after %d iterations.", i), WITH(s), WITH(n), WITH(mc));
 
     if (i > 10)
         i = 10;
@@ -370,16 +368,14 @@ void elsbdj(double s, double n, double mc, double *b, double *d, double *j)
     *d = ss[i] * *d * y;
     *j = ss[i] * serj(y, n, m);
 
-    double h = n * (1.0 - n) * (n - m);
-
     for (int k = i - 1; k >= 0; --k)
     {
         double sy = ss[k] * yy[k + 1];
         double t = sy / (1.0 - n * (yy[k] - yy[k + 1] * cd[k]));
 
-        *b = 2.0 * *b - sy;
-        *d = 2.0 * *d + sy;
-        *j = 2.0 * *j + uatan(t, h);
+        *b = *b * 2.0 - sy;
+        *d = *d * 2.0 + sy;
+        *j = *j * 2.0 + uatan(t, h);
     }
 }
 

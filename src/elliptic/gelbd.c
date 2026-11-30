@@ -6,7 +6,7 @@
 
 void gelbd(double phi, double mc, double *elb, double *eld)
 {
-    static const double PI = 3.141592653589793238462;
+    static const double PI = 3.1415926535897932384626433832795;
 
     if (mc >= 0.0)
     {
@@ -90,7 +90,7 @@ void gelbd(double phi, double mc, double *elb, double *eld)
 
 void elbd(double phi, double phic, double mc, double *b, double *d)
 {
-    if (phi < 1.25)
+    if (phi < 1.249)
         return elsbd(sin(phi), mc, b, d);
 
     double m = 1.0 - mc;
@@ -108,24 +108,22 @@ void elbd(double phi, double phic, double mc, double *b, double *d)
         *d = ceid(mc) - (*d + sz);
         return;
     }
+
+    double v = mc * (1.0 - x);
+
+    if (v < x * d2)
+    {
+        return elcbd(c, mc, b, d);
+    }
     else
     {
-        double v = mc * (1.0 - x);
+        double t2 = (1.0 - x) / d2;
+        elcbd(sqrt(mc * t2), mc, b, d);
 
-        if (v < x * d2)
-        {
-            return elcbd(c, mc, b, d);
-        }
-        else
-        {
-            double t2 = (1.0 - x) / d2;
-            elcbd(sqrt(mc * t2), mc, b, d);
-
-            double sz = c * sqrt(t2);
-            *b = ceib(mc) - (*b - sz);
-            *d = ceid(mc) - (*d + sz);
-            return;
-        }
+        double sz = c * sqrt(t2);
+        *b = ceib(mc) - (*b - sz);
+        *d = ceid(mc) - (*d + sz);
+        return;
     }
 }
 
@@ -143,22 +141,21 @@ void elsbd(double s, double mc, double *b, double *d)
         return;
     }
 
-    double yy[11];
+    double yy[10];
     double ss[11];
     ss[0] = s;
-    int j;
 
+    int j;
     for (j = 1; j <= 10; ++j)
     {
         y = y / ((1.0 + sqrt(1.0 - y)) * (1.0 + sqrt(1.0 - m * y)));
-        yy[j] = y;
+        yy[j - 1] = y;
         ss[j] = sqrt(y);
 
         if (y < del)
             break;
     }
-
-    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", WITH(s), WITH(mc));
+    RuntimeWarning(j > 10, MESSAGE("Failed to converge after %d iterations.", j), WITH(s), WITH(mc));
 
     if (j > 10)
         j = 10;
@@ -167,9 +164,9 @@ void elsbd(double s, double mc, double *b, double *d)
     *b = *b * ss[j];
     *d = *d * ss[j] * y;
 
-    for (int i = 1; i <= j; ++i)
+    for (int i = j - 1; i >= 0; --i)
     {
-        double sy = ss[j - i] * yy[j - i + 1];
+        double sy = ss[i] * yy[i];
         *b = *b * 2.0 - sy;
         *d = *d * 2.0 + sy;
     }
@@ -186,17 +183,17 @@ void elcbd(double c, double mc, double *b, double *dx)
 
     double m = 1.0 - mc;
 
-    double yy[11];
+    double yy[10];
     double ss[11];
     ss[0] = s;
-    int j;
 
+    int j;
     for (j = 1; j <= 10; ++j)
     {
         double d = sqrt(mc + m * x);
         x = (c + d) / (1.0 + d);
         y = 1.0 - x;
-        yy[j] = y;
+        yy[j - 1] = y;
         ss[j] = sqrt(y);
 
         if (x > 0.1)
@@ -204,8 +201,7 @@ void elcbd(double c, double mc, double *b, double *dx)
 
         c = sqrt(x);
     }
-
-    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", WITH(s), WITH(mc));
+    RuntimeWarning(j > 10, MESSAGE("Failed to converge after %d iterations.", j), WITH(s), WITH(mc));
 
     if (j > 10)
         j = 10;
@@ -213,9 +209,9 @@ void elcbd(double c, double mc, double *b, double *dx)
     s = ss[j];
     elsbd(s, mc, b, dx);
 
-    for (int i = 1; i <= j; ++i)
+    for (int i = j - 1; i >= 0; --i)
     {
-        double sy = ss[j - i] * yy[j - i + 1];
+        double sy = ss[i] * yy[i];
         *b = *b * 2.0 - sy;
         *dx = *dx * 2.0 + sy;
     }
@@ -321,7 +317,7 @@ void serbd(double y, double m, double *b, double *d)
 
 void rgelbd(float phi, float mc, float *elb, float *eld)
 {
-    static const float PI = 3.14159265f;
+    static const float PI = 3.1415926535897932384626433832795f;
 
     if (mc >= 0.0f)
     {
@@ -405,7 +401,7 @@ void rgelbd(float phi, float mc, float *elb, float *eld)
 
 void relbd(float phi, float phic, float mc, float *b, float *d)
 {
-    if (phi < 1.25f)
+    if (phi < 1.249f)
         return relsbd(sinf(phi), mc, b, d);
 
     float m = 1.0 - mc;
@@ -423,24 +419,22 @@ void relbd(float phi, float phic, float mc, float *b, float *d)
         *d = sceid(mc) - (*d + sz);
         return;
     }
+
+    float v = mc * (1.0f - x);
+
+    if (v < x * d2)
+    {
+        return relcbd(c, mc, b, d);
+    }
     else
     {
-        float v = mc * (1.0f - x);
+        float t2 = (1.0f - x) / d2;
+        relcbd(sqrtf(mc * t2), mc, b, d);
 
-        if (v < x * d2)
-        {
-            return relcbd(c, mc, b, d);
-        }
-        else
-        {
-            float t2 = (1.0f - x) / d2;
-            relcbd(sqrtf(mc * t2), mc, b, d);
-
-            float sz = c * sqrtf(t2);
-            *b = sceib(mc) - (*b - sz);
-            *d = sceid(mc) - (*d + sz);
-            return;
-        }
+        float sz = c * sqrtf(t2);
+        *b = sceib(mc) - (*b - sz);
+        *d = sceid(mc) - (*d + sz);
+        return;
     }
 }
 
@@ -458,22 +452,21 @@ void relsbd(float s, float mc, float *b, float *d)
         return;
     }
 
-    float yy[11];
+    float yy[10];
     float ss[11];
     ss[0] = s;
-    int j;
 
+    int j;
     for (j = 1; j <= 10; ++j)
     {
         y = y / ((1.0f + sqrtf(1.0f - y)) * (1.0f + sqrtf(1.0f - m * y)));
-        yy[j] = y;
+        yy[j - 1] = y;
         ss[j] = sqrtf(y);
 
         if (y < del)
             break;
     }
-
-    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", WITH(s), WITH(mc));
+    RuntimeWarning(j > 10, MESSAGE("Failed to converge after %d iterations.", j), WITH(s), WITH(mc));
 
     if (j > 10)
         j = 10;
@@ -482,9 +475,9 @@ void relsbd(float s, float mc, float *b, float *d)
     *b = *b * ss[j];
     *d = *d * ss[j] * y;
 
-    for (int i = 1; i <= j; ++i)
+    for (int i = j - 1; i >= 0; --i)
     {
-        float sy = ss[j - i] * yy[j - i + 1];
+        float sy = ss[i] * yy[i];
         *b = *b * 2.0f - sy;
         *d = *d * 2.0f + sy;
     }
@@ -501,17 +494,17 @@ void relcbd(float c, float mc, float *b, float *dx)
 
     float m = 1.0f - mc;
 
-    float yy[11];
+    float yy[10];
     float ss[11];
     ss[0] = s;
-    int j;
 
+    int j;
     for (j = 1; j <= 10; ++j)
     {
         float d = sqrtf(mc + m * x);
         x = (c + d) / (1.0f + d);
         y = 1.0f - x;
-        yy[j] = y;
+        yy[j - 1] = y;
         ss[j] = sqrtf(y);
 
         if (x > 0.1f)
@@ -519,8 +512,7 @@ void relcbd(float c, float mc, float *b, float *dx)
 
         c = sqrtf(x);
     }
-
-    RuntimeWarning(j > 10, "Failed to converge after 10 iterations.", WITH(s), WITH(mc));
+    RuntimeWarning(j > 10, MESSAGE("Failed to converge after %d iterations.", j), WITH(s), WITH(mc));
 
     if (j > 10)
         j = 10;
@@ -528,9 +520,9 @@ void relcbd(float c, float mc, float *b, float *dx)
     s = ss[j];
     relsbd(s, mc, b, dx);
 
-    for (int i = 1; i <= j; ++i)
+    for (int i = j - 1; i >= 0; --i)
     {
-        float sy = ss[j - i] * yy[j - i + 1];
+        float sy = ss[i] * yy[i];
         *b = *b * 2.0f - sy;
         *dx = *dx * 2.0f + sy;
     }
