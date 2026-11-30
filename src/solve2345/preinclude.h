@@ -1,11 +1,7 @@
 #ifndef SOLVE2345_PREINCLUDE_H
 #define SOLVE2345_PREINCLUDE_H
 
-#include <float.h>
-#include <math.h>
-#include <stdlib.h>
-
-#include "solve_utils.h"
+#include "solve_utils.h" // IWYU pragma: keep
 
 #if FP_PREC == 53
 #undef EPS

@@ -1,5 +1,5 @@
-#ifndef WARNINGS_H
-#define WARNINGS_H
+#ifndef ELLIPTIC_WARNINGS_H
+#define ELLIPTIC_WARNINGS_H
 
 #ifdef Warnings
 #include <stdarg.h>

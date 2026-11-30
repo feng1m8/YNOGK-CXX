@@ -26,8 +26,8 @@ license = "GPL-3.0-or-later"
 license-files = [
     "LICENSE", 
     "YNOGK/LICENSE", 
-    "src/solve2345/LICENSE", 
+    "src/rootfind/LICENSE.txt"
     "extra/elliptic/CC-BY-SA-4.0.txt", 
-    "extra/rootfind/LICENSE.txt"
+    "src/solve2345/LICENSE", 
 ]
 readme = "YNOGK/README.md"
