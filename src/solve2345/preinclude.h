@@ -1,6 +1,9 @@
 #ifndef SOLVE2345_PREINCLUDE_H
 #define SOLVE2345_PREINCLUDE_H
 
+#include <math.h>
+#include <stdlib.h> // IWYU pragma: keep
+
 #include "solve_utils.h" // IWYU pragma: keep
 
 #if FP_PREC == 53

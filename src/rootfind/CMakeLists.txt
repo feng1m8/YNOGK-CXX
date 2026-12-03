@@ -17,13 +17,18 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 file(
     REAL_PATH "../../extra/rootfind"
-    SOLVE2345_CURRENT_SOURCE_DIR
+    ROOTFIND_CURRENT_SOURCE_DIR
 )
 
 add_library(
     rootfind STATIC
-    ${SOLVE2345_CURRENT_SOURCE_DIR}/bisect.c
-    ${SOLVE2345_CURRENT_SOURCE_DIR}/brenth.c
-    ${SOLVE2345_CURRENT_SOURCE_DIR}/brentq.c
-    ${SOLVE2345_CURRENT_SOURCE_DIR}/ridder.c
+    ${ROOTFIND_CURRENT_SOURCE_DIR}/bisect.c
+    ${ROOTFIND_CURRENT_SOURCE_DIR}/brenth.c
+    ${ROOTFIND_CURRENT_SOURCE_DIR}/brentq.c
+    ${ROOTFIND_CURRENT_SOURCE_DIR}/ridder.c
+)
+
+target_include_directories(
+    rootfind INTERFACE
+    ${ROOTFIND_CURRENT_SOURCE_DIR}
 )

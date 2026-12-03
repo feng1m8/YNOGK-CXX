@@ -20,18 +20,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_EXTENSIONS OFF)
 
+add_subdirectory(src/elliptic)
 add_subdirectory(src/solve2345)
 
 add_library(
     "ynogk_cxx" OBJECT
-    "extra/rootfind/brentq.c"
-    "src/elliptic/gscd.c"
-    "src/elliptic/qcei.c"
-    "src/elliptic/cei2.c"
-    "src/elliptic/gelf.c"
-    "src/elliptic/gelbd.c"
-    "src/elliptic/elbdj2_all.c"
-    "src/elliptic/icelke.c"
     "YNOGK/common_src/Carlsons.c"
     "YNOGK/common_src/ellCarlsons.c"
     "YNOGK/common_src/ellfunctions.c"
@@ -48,11 +41,11 @@ target_include_directories(
     "ynogk_cxx" 
     PUBLIC "include" 
     PUBLIC "YNOGK/common_src"
-    PRIVATE "extra"
 )
 
 target_link_libraries(
     ynogk_cxx PRIVATE
+    elliptic
     solve2345
 )
 

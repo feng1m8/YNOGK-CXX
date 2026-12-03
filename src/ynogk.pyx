@@ -438,3 +438,25 @@ cdef double celbdj(double nc, double mc) nogil:
     cdef double celb, celd, celj
     c_celbdj(nc, mc, &celb, &celd, &celj)
     return celj
+
+
+import sys
+
+
+cdef def_submodule(name):
+    import importlib.util
+    spec = importlib.util.spec_from_loader(f"{__name__}.{name}", loader=None)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[f"{__name__}.{name}"] = module
+    setattr(sys.modules[__name__], name, module)
+    return module
+
+
+cdef ynogk = sys.modules[__name__]
+cdef elliptic = def_submodule("elliptic")
+
+
+for i in ["ceik", "sceik", "qceik"]:
+    setattr(elliptic, i, getattr(ynogk, i))
+    delattr(ynogk, i)
+

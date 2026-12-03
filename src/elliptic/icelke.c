@@ -1,9 +1,8 @@
 #include <math.h>
 
-#include "rootfind/zeros.h"
-
 #include "cei2.h"
 #include "warnings.h"
+#include "zeros.h"
 
 static double icelk_func(double mc, void *K2)
 {
