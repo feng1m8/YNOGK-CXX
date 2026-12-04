@@ -1,1 +1,7 @@
 include "cei2.pxd"
+include "elbdj2_all.pxd"
+include "gelbd.pxd"
+include "gelf.pxd"
+include "gscd.pxd"
+include "icelke.pxd"
+include "qcei.pxd"

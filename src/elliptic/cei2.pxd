@@ -1,17 +1,17 @@
 cimport cython
 
 
-cdef extern from 'cei2.h' nogil:
-    double c_ceik 'ceik' (double)
-    double c_ceie 'ceie' (double)
-    double c_ceib 'ceib' (double)
-    double c_ceid 'ceid' (double)
-    double c_ceis 'ceis' (double)
-    double c_sceik 'sceik' (double)
-    double c_sceie 'sceie' (double)
-    double c_sceib 'sceib' (double)
-    double c_sceid 'sceid' (double)
-    double c_sceis 'sceis' (double)    
+cdef extern from "cei2.h" nogil:
+    double c_ceik "ceik" (double mc)
+    double c_ceie "ceie" (double mc)
+    double c_ceib "ceib" (double mc)
+    double c_ceid "ceid" (double mc)
+    double c_ceis "ceis" (double mc)
+    double c_sceik "sceik" (double mc)
+    double c_sceie "sceie" (double mc)
+    double c_sceib "sceib" (double mc)
+    double c_sceid "sceid" (double mc)
+    double c_sceis "sceis" (double mc)
 
 
 @cython.ufunc
