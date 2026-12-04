@@ -12,21 +12,18 @@ cmake.args = ["-GNinja"]
 ninja.make-fallback = false
 wheel.py-api = "cp39"
 
-[[tool.dynamic-metadata]]
-provider = "scikit_build_core.metadata.regex"
-field = "version"
-input = "CMakeLists.txt"
-regex = "VERSION \"(?P<value>[0-9]+(\\.[0-9]+)*)\""
-
 [project]
 name = "ynogk"
-dynamic = ["version"]
+version = "0.2.0"
 requires-python = ">=3.9"
+dependencies = [
+    "numpy>=2.0",
+]
 license = "GPL-3.0-or-later"
 license-files = [
     "LICENSE", 
     "YNOGK/LICENSE", 
-    "src/rootfind/LICENSE.txt"
+    "src/rootfind/LICENSE.txt",
     "extra/elliptic/CC-BY-SA-4.0.txt", 
     "src/solve2345/LICENSE", 
 ]

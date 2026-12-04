@@ -6,7 +6,7 @@ cdef extern from "elbdj2_all.h" nogil:
 
 
 @cython.ufunc
-cdef (double, double, double) elbdj2(double phi, double phic, double n, double mc) nogil:
+cdef (double, double, double) elbdj2(double phi, double phic, double n, double mc) noexcept nogil:
     cdef double b, d, j
     c_elbdj2(phi, phic, n, mc, &b, &d, &j)
     return b, d, j

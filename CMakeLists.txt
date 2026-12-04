@@ -1,30 +1,26 @@
 cmake_minimum_required(VERSION 3.26)
 
-set(CMAKE_DISABLE_SOURCE_CHANGES ON)
-set(CMAKE_DISABLE_IN_SOURCE_BUILD ON)
-
 project(
     "YNOGK-CXX"
     LANGUAGES CXX C
-    VERSION "0.2.0"
 )
 
 file(GENERATE OUTPUT ".gitignore" CONTENT "*")
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
 set(CMAKE_BUILD_TYPE Release)
+set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_EXTENSIONS OFF)
 
-add_subdirectory(src/elliptic)
-add_subdirectory(src/solve2345)
+add_subdirectory("src/elliptic" EXCLUDE_FROM_ALL)
+add_subdirectory("src/solve2345" EXCLUDE_FROM_ALL)
 
 add_library(
-    "ynogk_cxx" OBJECT
+    ynogk_cxx STATIC
     "YNOGK/common_src/Carlsons.c"
     "YNOGK/common_src/ellCarlsons.c"
     "YNOGK/common_src/ellfunctions.c"
@@ -38,54 +34,60 @@ add_library(
 )
 
 target_include_directories(
-    "ynogk_cxx" 
-    PUBLIC "include" 
-    PUBLIC "YNOGK/common_src"
+    ynogk_cxx PUBLIC
+    "include"
+    "YNOGK/common_src"
 )
 
 target_link_libraries(
-    ynogk_cxx PRIVATE
-    elliptic
-    solve2345
+    ynogk_cxx
+    INTERFACE elliptic
+    PRIVATE solve2345
 )
 
 find_package(
-    Python
-    COMPONENTS Interpreter Development.SABIModule NumPy
+    Python COMPONENTS
+    Development.SABIModule
+    NumPy
 )
 
-if(Python_FOUND)
-    list(
-        APPEND CMAKE_MODULE_PATH 
-        "${Python_SITEARCH}/cython_cmake/cmake"
-    )
-
-    find_package(Cython MODULE)
-
-    if(Cython_FOUND)
-        include(UseCython)
-        
-        cython_transpile(
-            "src/ynogk.pyx"
-            LANGUAGE CXX
-            OUTPUT_VARIABLE ynogk_pyx
-        )
-
-        Python_add_library(
-            "ynogk" MODULE
-            USE_SABI 3.9 WITH_SOABI
-            ${ynogk_pyx}
-        )
-
-        target_link_libraries(
-            "ynogk"
-            PRIVATE ynogk_cxx 
-            PRIVATE Python::NumPy
-        )
-
-        install(
-            TARGETS "ynogk"
-            DESTINATION "."
-        )
-    endif()
+if(NOT Python_FOUND)
+    return()
 endif()
+
+list(
+    APPEND CMAKE_MODULE_PATH
+    "${Python_SITEARCH}/cython_cmake/cmake"
+)
+
+find_package(Cython MODULE)
+
+if(NOT Cython_FOUND)
+    return()
+endif()
+
+include(UseCython)
+
+cython_transpile(
+    "src/ynogk.pyx"
+    LANGUAGE CXX
+    INCLUDE_DIRECTORIES "src/elliptic"
+    OUTPUT_VARIABLE ynogk.pyx
+)
+
+Python_add_library(
+    ynogk
+    USE_SABI 3.9 WITH_SOABI
+    "${ynogk.pyx}"
+)
+
+target_link_libraries(
+    ynogk PRIVATE
+    ynogk_cxx
+    Python::NumPy
+)
+
+install(
+    TARGETS ynogk
+    DESTINATION "."
+)

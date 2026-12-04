@@ -312,151 +312,33 @@ cdef class ptcl:
         return operator.dereference(self.pt).mt.expmu2
 
 
+include "elliptic.pyx"
 
 
-cdef extern from 'ynogk_cxx/particle.hxx':
-    '''
-    extern "C"
-    {
-    double ceik(double mc);
-    double ceie(double mc);
-    double ceib(double mc);
-    double ceid(double mc);
-    double ceis(double mc);
-    double sceik(double mc);
-    double sceie(double mc);
-    double sceib(double mc);
-    double sceid(double mc);
-    double sceis(double mc);
-    double gelf(double phi, double m);
-    double icelk(double K);
-    double icele(double EP);
-    long double qceik(long double m, long double mc);
-    long double qceie(long double m, long double mc);
-    long double qceib(long double m, long double mc);
-    long double qceid(long double m, long double mc);
-    void gscd(double u, double mc, double *s, double *c, double *d);
-    void celbdj(double nc, double mc, double *celb, double *celd, double *celj);
-    }
-    '''
-    double c_ceik 'ceik' (double) nogil
-    double c_ceie 'ceie' (double) nogil
-    double c_ceib 'ceib' (double) nogil
-    double c_ceid 'ceid' (double) nogil
-    double c_ceis 'ceis' (double) nogil
-    double c_sceik 'sceik' (double) nogil
-    double c_sceie 'sceie' (double) nogil
-    double c_sceib 'sceib' (double) nogil
-    double c_sceid 'sceid' (double) nogil
-    double c_sceis 'sceis' (double) nogil
-    double c_gelf 'gelf' (double, double) nogil
-    double c_icelk 'icelk' (double) nogil
-    double c_icele 'icele' (double) nogil
-    long double c_qceik 'qceik'(long double m, long double mc) nogil
-    long double c_qceie 'qceie'(long double m, long double mc) nogil
-    long double c_qceib 'qceib'(long double m, long double mc) nogil
-    long double c_qceid 'qceid'(long double m, long double mc) nogil
-    void c_gscd 'gscd'(double u, double mc, double *s, double *c, double *d) nogil
-    void c_celbdj 'celbdj'(double nc, double mc, double *celb, double *celd, double *celj) nogil
-
-@cython.ufunc
-cdef double ceik(double mc) nogil:
-    return c_ceik(mc)
-
-@cython.ufunc
-cdef double ceie(double mc) nogil:
-    return c_ceie(mc)
-
-@cython.ufunc
-cdef double ceib(double mc) nogil:
-    return c_ceib(mc)
-
-@cython.ufunc
-cdef double ceid(double mc) nogil:
-    return c_ceid(mc)
-
-@cython.ufunc
-cdef double ceis(double mc) nogil:
-    return c_ceis(mc)
-
-@cython.ufunc
-cdef double sceik(double mc) nogil:
-    return c_sceik(mc)
-
-@cython.ufunc
-cdef double sceie(double mc) nogil:
-    return c_sceie(mc)
-
-@cython.ufunc
-cdef double sceib(double mc) nogil:
-    return c_sceib(mc)
-
-@cython.ufunc
-cdef double sceid(double mc) nogil:
-    return c_sceid(mc)
-
-@cython.ufunc
-cdef double sceis(double mc) nogil:
-    return c_sceis(mc)
-
-@cython.ufunc
-cdef double gelf(double phi, double m) nogil:
-    return c_gelf(phi, m)
-
-@cython.ufunc
-cdef double icelk(double K) nogil:
-    return c_icelk(K)
-
-@cython.ufunc
-cdef double icele(double EP) nogil:
-    return c_icele(EP)
-
-@cython.ufunc
-cdef double qceik(double m, double mc) nogil:
-    return c_qceik(m, mc)
-
-@cython.ufunc
-cdef double qceie(double m, double mc) nogil:
-    return c_qceie(m, mc)
-
-@cython.ufunc
-cdef double qceib(double m, double mc) nogil:
-    return c_qceib(m, mc)
-
-@cython.ufunc
-cdef double qceid(double m, double mc) nogil:
-    return c_qceid(m, mc)
-
-@cython.ufunc
-cdef (double, double, double) gscd(double u, double mc) noexcept nogil:
-    cdef double s, c, d
-    c_gscd(u, mc, &s, &c, &d)
-    return s, c, d
-
-@cython.ufunc
-cdef double celbdj(double nc, double mc) nogil:
-    cdef double celb, celd, celj
-    c_celbdj(nc, mc, &celb, &celd, &celj)
-    return celj
-
-
-import sys
-
-
-cdef def_submodule(name):
+cdef void __init__():
+    import sys
     import importlib.util
-    spec = importlib.util.spec_from_loader(f"{__name__}.{name}", loader=None)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[f"{__name__}.{name}"] = module
-    setattr(sys.modules[__name__], name, module)
-    return module
+
+    def def_submodule(m, name):
+        spec = importlib.util.spec_from_loader(f"{m.__name__}.{name}", loader=None)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        setattr(m, name, module)
+        return module
 
 
-cdef ynogk = sys.modules[__name__]
-cdef elliptic = def_submodule("elliptic")
+    ynogk = sys.modules[__name__]
+    elliptic = def_submodule(ynogk, "elliptic")
+
+    for i in [
+        "ceik", "ceie", "ceib", "ceid", "ceis", 
+        "sceik", "sceie", "sceib", "sceid", "sceis", 
+        "elbdj2", "gelbd", "rgelbd", "gelf", "rgelf",
+        "gscd", "rgscd", "icelk", "icele",
+        "qceik", "qceie", "qceib", "qceid",
+    ]:
+        setattr(elliptic, i, getattr(ynogk, i))
+        delattr(ynogk, i)
 
 
-for i in ["ceik", "sceik", "qceik"]:
-    setattr(elliptic, i, getattr(ynogk, i))
-    delattr(ynogk, i)
-
+__init__()
