@@ -11,25 +11,11 @@ extern "C"
 
 extern "C" void sort(double a1, double a2, double a3, double *s)
 {
-    double temp;
-    int i, j;
-
     s[0] = a1;
     s[1] = a2;
     s[2] = a3;
 
-    for (i = 0; i < 3; i++)
-    {
-        for (j = i + 1; j < 3; j++)
-        {
-            if (s[i] < s[j])
-            {
-                temp = s[i];
-                s[i] = s[j];
-                s[j] = temp;
-            }
-        }
-    }
+    std::sort(s, s + 3, std::greater<double>());
 }
 
 extern "C" int root3(double b, double c, double d, double _Complex *roots, unsigned int *reals)

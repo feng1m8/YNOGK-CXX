@@ -144,21 +144,21 @@ void scd2(double u, double mc, double *s, double *c, double *d)
 
             if (z < 2.0 * my)
             {
-                *c = a - b;
+                double cx = a - b;
                 double mc2 = 2.0 * mc;
                 double m2 = 2.0 * m;
 
                 for (int i = j; i <= n; ++i)
                 {
-                    double x = *c * *c;
+                    double x = cx * cx;
                     z = a * a;
                     double w = m * x * x - mc * z * z;
                     double xz = x * z;
-                    *c = mc2 * xz + w;
+                    cx = mc2 * xz + w;
                     a = m2 * xz - w;
                 }
 
-                *c = *c / a;
+                *c = cx / a;
                 double x = *c * *c;
                 *s = sqrt(1.0 - x);
                 *d = sqrt(mc + m * x);
@@ -312,21 +312,21 @@ void rscd2(float u, float mc, float *s, float *c, float *d)
 
             if (z < 2.0f * my)
             {
-                *c = a - b;
+                float cx = a - b;
                 float mc2 = 2.0f * mc;
                 float m2 = 2.0f * m;
 
                 for (int i = j; i <= n; ++i)
                 {
-                    float x = *c * *c;
+                    float x = cx * cx;
                     z = a * a;
                     float w = m * x * x - mc * z * z;
                     float xz = x * z;
-                    *c = mc2 * xz + w;
+                    cx = mc2 * xz + w;
                     a = m2 * xz - w;
                 }
 
-                *c = *c / a;
+                *c = cx / a;
                 float x = *c * *c;
                 *s = sqrtf(1.0f - x);
                 *d = sqrtf(mc + m * x);
