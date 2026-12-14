@@ -1,4 +1,5 @@
 cimport cython
+cimport numpy as np
 
 
 cdef extern from "qcei.h" nogil:
@@ -9,17 +10,17 @@ cdef extern from "qcei.h" nogil:
 
 
 @cython.ufunc
-cdef long double qceik(long double m, long double mc) nogil:
+cdef np.longdouble_t qceik(np.longdouble_t m, np.longdouble_t mc) nogil:
     return c_qceik(m, mc)
 
 @cython.ufunc
-cdef long double qceie(long double m, long double mc) nogil:
+cdef np.longdouble_t qceie(np.longdouble_t m, np.longdouble_t mc) nogil:
     return c_qceie(m, mc)
 
 @cython.ufunc
-cdef long double qceib(long double m, long double mc) nogil:
+cdef np.longdouble_t qceib(np.longdouble_t m, np.longdouble_t mc) nogil:
     return c_qceib(m, mc)
 
 @cython.ufunc
-cdef long double qceid(long double m, long double mc) nogil:
+cdef np.longdouble_t qceid(np.longdouble_t m, np.longdouble_t mc) nogil:
     return c_qceid(m, mc)
