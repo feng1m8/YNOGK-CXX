@@ -108,6 +108,7 @@ cdef class ptcl:
 
     def center_of_image(self):
         self.pt.center_of_image()
+        return operator.dereference(self.pt).alphac, operator.dereference(self.pt).betac
 
     def mutp(self):
         return self.pt.mutp()

@@ -23,6 +23,7 @@ add_library(
     ynogk_cxx STATIC
     "src/ynogk_cxx/ellCarlsons.cxx"
     "src/ynogk_cxx/ellfunctions.cxx"
+    "src/ynogk_cxx/rmu_tps.cxx"
     "YNOGK/common_src/ellCarlsons.c"
     "YNOGK/common_src/Carlsons.c"
     "YNOGK/common_src/particle.c"

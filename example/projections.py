@@ -5,13 +5,13 @@ import ynogk
 
 def projections(a_spin, robs, thetaobs, m, n):
     pt = ynogk.ptcl(a_spin, robs, np.cos(np.deg2rad(thetaobs)), np.sin(np.deg2rad(thetaobs)))
-    pt.center_of_image()
+    alphac, betac = pt.center_of_image()
 
-    alpha0 = np.linspace(-10, 10, n) + pt.alphac
-    beta0 = np.linspace(-10, 10, m) + pt.betac
+    alpha0 = np.linspace(-10, 10, n) + alphac
+    beta0 = np.linspace(-10, 10, m) + betac
     alpha, beta = np.meshgrid(alpha0, beta0)
-    alpha0 = np.linspace(-10, 10, m) + pt.alphac
-    beta0 = np.linspace(-10, 10, n) + pt.betac
+    alpha0 = np.linspace(-10, 10, m) + alphac
+    beta0 = np.linspace(-10, 10, n) + betac
     alpha0, beta0 = np.meshgrid(alpha0, beta0)
     alpha = np.concatenate((alpha, alpha0.T)).flatten()
     beta = np.concatenate((beta, beta0.T)).flatten()

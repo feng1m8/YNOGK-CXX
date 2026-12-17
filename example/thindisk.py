@@ -5,11 +5,10 @@ import ynogk
 
 def thindisk(a_spin, robs, incl, rout, m):
     pt = ynogk.ptcl(a_spin, robs, np.cos(np.deg2rad(incl)), np.sin(np.deg2rad(incl)))
-    pt.metric()
-    pt.center_of_image()
+    alphac, betac = pt.center_of_image()
 
-    alpha = np.linspace(-40, 40, m) + pt.alphac
-    beta = np.linspace(-15, 15, m) + pt.betac
+    alpha = np.linspace(-40, 40, m) + alphac
+    beta = np.linspace(-15, 15, m) + betac
     alpha, beta = np.meshgrid(alpha, beta)
     alpha, beta = alpha.flatten(), beta.flatten()
 

@@ -5,10 +5,10 @@ import ynogk
 
 def shadow(a_spin, robs, m):
     pt = ynogk.ptcl(a_spin, robs, 0, 1)
-    pt.center_of_image()
+    alphac, betac = pt.center_of_image()
 
-    alpha = np.linspace(-8, 4, m) + pt.alphac
-    beta = np.linspace(-6, 6, m) + pt.betac
+    alpha = np.linspace(-8, 4, m) + alphac
+    beta = np.linspace(-6, 6, m) + betac
     alpha, beta = np.meshgrid(alpha, beta)
     alpha, beta = alpha.flatten(), beta.flatten()
 

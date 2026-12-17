@@ -21,11 +21,10 @@ def time(pt):
 
 def hotspot(a_spin, robs, incl, Rspot, m, n):
     pt = ynogk.ptcl(a_spin, robs, np.cos(np.deg2rad(incl)), np.sin(np.deg2rad(incl)))
-    pt.metric()
-    pt.center_of_image()
+    alphac, betac = pt.center_of_image()
 
-    alpha = np.linspace(-10, 10, n) + pt.alphac
-    beta = np.linspace(-9, 5, n) + pt.betac
+    alpha = np.linspace(-10, 10, n) + alphac
+    beta = np.linspace(-9, 5, n) + betac
     alpha, beta = np.meshgrid(alpha, beta)
     alpha, beta = alpha.flatten(), beta.flatten()
 
