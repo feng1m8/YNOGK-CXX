@@ -3,7 +3,7 @@
 
 #include <vector>
 
-#include "particle.h"
+#include "particle.hxx"
 
 namespace ynogk
 {

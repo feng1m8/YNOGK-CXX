@@ -1,12 +1,18 @@
 #ifndef YNOGK_CXX_RADIUS_HXX
 #define YNOGK_CXX_RADIUS_HXX
 
-#include "coordinates.hxx"
+#include <complex>
 
-extern "C"
-{
-#include "ynogkini.h"
-}
+#include "rmu_tps.hxx"
+#include "ellfunctions.hxx"
+#include "coordinates.hxx"
+#include "particle.hxx"
+#include "ellCarlsons.hxx"
+#include "particle.hxx"
+#include "particle.hxx"
+#include "BLcoordinates_new.hxx"
+#include "ynogkini.hxx"
+#include "ConstantsUnits.h"
 
 namespace ynogk
 {
@@ -16,7 +22,7 @@ namespace ynogk
 
     private:
 #define static
-#include "ynogkini.c"
+#include "ynogkini.cxx"
 #undef static
 
         Coordinates coordinates;

@@ -21,11 +21,13 @@ add_subdirectory("src/solve2345" EXCLUDE_FROM_ALL)
 
 add_library(
     ynogk_cxx STATIC
-    "YNOGK/common_src/Carlsons.c"
+    "src/ynogk_cxx/ellCarlsons.cxx"
+    "src/ynogk_cxx/ellfunctions.cxx"
     "YNOGK/common_src/ellCarlsons.c"
-    "YNOGK/common_src/ellfunctions.c"
+    "YNOGK/common_src/Carlsons.c"
     "YNOGK/common_src/particle.c"
     "YNOGK/common_src/rmu_tps.c"
+    "src/radius.cxx"
     "src/radius.cxx"
     "src/theta.cxx"
     "src/impl.cxx"
@@ -37,6 +39,7 @@ target_include_directories(
     ynogk_cxx PUBLIC
     "include"
     "YNOGK/common_src"
+    "src/ynogk_cxx"
 )
 
 target_link_libraries(

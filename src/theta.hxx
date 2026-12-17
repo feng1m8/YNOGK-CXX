@@ -3,11 +3,10 @@
 
 #include <variant>
 
-extern "C"
-{
-#include "ellCarlsons.h"
-#include "ynogk_theta_part.h"
-}
+#include "rmu_tps.hxx"
+#include "ellCarlsons.hxx"
+#include "ellfunctions.hxx"
+#include "ynogk_theta_part.hxx"
 
 namespace ynogk
 {
@@ -17,7 +16,7 @@ namespace ynogk
 
     private:
 #define static
-#include "ynogk_theta_part.c"
+#include "ynogk_theta_part.cxx"
 #undef static
 
         int Get_Integrations_of_Theta_part(ptcl *pt, double p, double *phit, double *mucos, double *sign_pth, int *tm1, int *tm2);
@@ -29,7 +28,7 @@ namespace ynogk
 
     private:
 #define static
-#include "ynogk_0aspin.c"
+#include "ynogk_0aspin.cxx"
 #undef static
 
         int Integration_Theta_part_Settings(ptcl *pt)

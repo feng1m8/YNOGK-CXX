@@ -1,15 +1,13 @@
 #ifndef YNOGK_CXX_IMPL_HXX
 #define YNOGK_CXX_IMPL_HXX
 
-#include "ynogk_cxx/particle.hxx"
+#include "ynogk_cxx/ynogk.hxx"
 
+#include "rmu_tps.hxx"
+#include "ellCarlsons.hxx"
+#include "ellfunctions.hxx"
 #include "radius.hxx"
 #include "theta.hxx"
-
-extern "C"
-{
-#include "ynogkBL.h"
-}
 
 namespace ynogk
 {
@@ -18,7 +16,7 @@ namespace ynogk
         friend class Particle;
 
     private:
-#include "ynogkBL.c"
+#include "ynogkBL.cxx"
 
         Radius radius;
         Theta theta;

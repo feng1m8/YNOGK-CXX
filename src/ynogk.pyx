@@ -3,7 +3,7 @@ cimport cython.operator as operator
 from libcpp cimport cmath
 
 
-cdef extern from 'ynogk_cxx/particle.hxx':
+cdef extern from 'ynogk_cxx/ynogk.hxx':
     'static auto &operator*(ynogk::Particle &self) { return *self.operator->(); }'
 
     double c_rms 'rms' (double) nogil
