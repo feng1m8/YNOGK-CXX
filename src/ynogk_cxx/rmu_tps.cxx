@@ -18,8 +18,10 @@
  */
 
 #include "rmu_tps.hxx"
+// #include "ConstantsUnits.h"
 #include "ellCarlsons.hxx"
 #include "particle.hxx"
+#include <array>
 #include <complex>
 
 extern "C"
@@ -48,6 +50,78 @@ extern "C"
 !*     REVISIONS:
 !*     C VERSION:  Yang Xiao-lin    2022-11-30.
 !*/
+
+std::array<double, 2> mutp_new(ptcl *th)
+{
+    double mu_plus2, mu_minus2;
+
+    if (th->a2 <= 0.0)
+    {
+        if (th->lam2 + th->q <= 0.0)
+        {
+            mu_plus2 = th->muobs * th->muobs;
+            mu_minus2 = infinity;
+            th->mu_tp1 = th->muobs;
+            th->mu_tp2 = th->muobs;
+        }
+        else
+        {
+            mu_plus2 = th->q / (th->lam2 + th->q);
+            mu_minus2 = infinity;
+            th->mu_tp1 = std::sqrt(mu_plus2);
+            th->mu_tp2 = -th->mu_tp1;
+        }
+    }
+    else
+    {
+        if (th->lam2 <= 0.0)
+        {
+            mu_plus2 = 1.0;
+            mu_minus2 = th->q / th->a2;
+        }
+        else
+        {
+            double zeror[2], zeroi[2];
+            quadraticSolve(th->a2, th->lam2 + th->q - th->a2, -th->q, zeror, zeroi);
+            mu_plus2 = zeror[1];
+            mu_minus2 = -zeror[0];
+        }
+
+        if (mu_minus2 > 0.0)
+        {
+            th->mu_tp1 = std::sqrt(mu_plus2);
+            th->mu_tp2 = -th->mu_tp1;
+        }
+        else
+        {
+            if (th->muobs > 0.0)
+            {
+                th->mu_tp1 = std::sqrt(mu_plus2);
+                th->mu_tp2 = std::sqrt(-mu_minus2);
+            }
+            else if (th->muobs < 0.0)
+            {
+                th->mu_tp1 = -std::sqrt(-mu_minus2);
+                th->mu_tp2 = -std::sqrt(mu_plus2);
+            }
+            else
+            {
+                th->mu_tp1 = 0.0;
+                th->mu_tp2 = 0.0;
+            }
+        }
+    }
+
+    th->mutp2 = th->mu_tp1 * th->mu_tp1;
+    th->mutp3 = th->mutp2 * th->mu_tp1;
+
+#undef max
+    mu_plus2 = std::max(mu_plus2, th->muobs * th->muobs);
+    mu_minus2 = std::max(mu_minus2, -th->muobs * th->muobs);
+
+    return std::array<double, 2>{mu_plus2, mu_minus2};
+}
+
 int mutp(ptcl *th)
 {
     th->mobseqmtp = false;
