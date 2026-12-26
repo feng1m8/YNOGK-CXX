@@ -168,12 +168,13 @@ void celbdj(double nc, double mc, double *celb, double *celd, double *celj)
 
         mc = 1.0 / mc;
         double kc = sqrt(mc);
+        double k = sqrt(1.0 - mc);
         nc = nc * mc;
 
         celbdj(nc, mc, celd, celb, celj);
         *celb = *celb * kc;
         *celd = *celd * kc;
-        *celj = *celj * kc * mc;
+        *celj = *celj * k * k * k;
         return;
     }
     else if (mc == 1.0)

@@ -470,3 +470,158 @@ class NegativeMc : public T
 //         return (elf() - uatan(t2, h2) - j) * ncR;
 //     }
 // };
+
+class EllipticBase2
+{
+    int size;
+    int state = 0;
+
+public:
+    const double m;
+
+private:
+    double ss;
+    double yy[11];
+    double sy[10], cc[10], dd[10], ycd[10];
+
+public:
+    EllipticBase2(double y, double m) : state(0), m(m)
+    {
+        constexpr double del = 0.01622;
+
+        yy[0] = y;
+
+        for (int i = 0; i < 10; ++i)
+        {
+            if (y < del)
+            {
+                ss = std::sqrt(y);
+                size = i;
+                return;
+            }
+
+            double c = std::sqrt(1.0 - y);
+            double d = std::sqrt(1.0 - m * y);
+            y = y / ((1.0 + c) * (1.0 + d));
+
+            cc[i] = c;
+            dd[i] = d;
+            yy[i + 1] = y;
+        }
+
+        ss = std::sqrt(y);
+        size = 10;
+        return;
+    }
+
+    double elf()
+    {
+        double f = ss * serf(yy[size], m);
+        return std::ldexp(f, size);
+    }
+
+    double elb()
+    {
+        double b, d;
+        serbd(yy[size], m, &b, &d);
+        b = ss * b;
+
+        if (state == 0)
+        {
+            for (int i = size - 1; i >= 0; --i)
+            {
+                sy[i] = std::sqrt(yy[i]) * yy[i + 1];
+            }
+
+            state = 1;
+        }
+
+        for (int i = size - 1; i >= 0; --i)
+        {
+            b = 2.0 * b - sy[i];
+        }
+
+        return b;
+    }
+
+    double elj(double n)
+    {
+        double h = n * (1.0 - n) * (n - m);
+        double j = ss * serj(yy[size], n, m);
+
+        switch (state)
+        {
+        case 0:
+            for (int i = size - 1; i >= 0; --i)
+            {
+                sy[i] = std::sqrt(yy[i]) * yy[i + 1];
+            }
+        case 1:
+            for (int i = size - 1; i >= 0; --i)
+            {
+                ycd[i] = yy[i] - yy[i + 1] * cc[i] * dd[i];
+            }
+            state = 2;
+        }
+
+        for (int i = size - 1; i >= 0; --i)
+        {
+            double t = sy[i] / (1.0 - n * ycd[i]);
+            j = 2.0 * j + uatan(t, h);
+        }
+
+        return j;
+    }
+};
+
+class Elliptic2
+{
+    const double mc;
+    double scalf = 1.0;
+    double scalk = 0.0;
+    double scalc = 0.0;
+    EllipticBase2 elliptic;
+
+public:
+    EllipticBase2 make_elliptic(double s, double c)
+    {
+        double m = 1.0 - mc;
+
+        if (s * s < 0.9)
+            return EllipticBase2(s * s, m);
+        else
+        {
+            scalf = -1.0;
+            scalk = 1.0;
+            double x = c * c;
+            double d2 = mc + m * x;
+            scalc = c * s / std::sqrt(d2);
+            return EllipticBase2(x / d2, m);
+        }
+    }
+
+    Elliptic2(double s, double c, double mc)
+        : mc(mc), elliptic(make_elliptic(s, c)) {}
+
+    double elf()
+    {
+        return scalf * elliptic.elf() + scalk * ceik(mc);
+    }
+
+    double elb()
+    {
+        return scalf * elliptic.elb() + scalk * ceib(mc) + scalc;
+    }
+
+    double elj(double n)
+    {
+        double nc = 1.0 - n;
+        double h = n * nc * (n - elliptic.m);
+        double t = scalc / nc;
+
+        double bc, dc, jc;
+        celbdj(nc, mc, &bc, &dc, &jc);
+
+        return scalf * elliptic.elj(n) + scalk * (jc - uatan(t, h));
+    }
+};

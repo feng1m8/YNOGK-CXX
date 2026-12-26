@@ -53,6 +53,7 @@ extern "C"
 
 std::array<double, 2> mutp_new(ptcl *th)
 {
+#undef max
     double mu_plus2, mu_minus2;
 
     if (th->a2 <= 0.0)
@@ -112,14 +113,15 @@ std::array<double, 2> mutp_new(ptcl *th)
         }
     }
 
+    mu_plus2 = std::max(mu_plus2, th->muobs * th->muobs);
+    mu_minus2 = std::max(mu_minus2, -th->muobs * th->muobs);
+    th->mu_tp1 = std::max(th->mu_tp1, th->muobs);
+    th->mu_tp2 = std::min(th->mu_tp2, th->muobs);
+
     th->mutp2 = th->mu_tp1 * th->mu_tp1;
     th->mutp3 = th->mutp2 * th->mu_tp1;
 
-#undef max
-    mu_plus2 = std::max(mu_plus2, th->muobs * th->muobs);
-    mu_minus2 = std::max(mu_minus2, -th->muobs * th->muobs);
-
-    return std::array<double, 2>{mu_plus2, mu_minus2};
+    return {mu_plus2, mu_minus2};
 }
 
 int mutp(ptcl *th)
